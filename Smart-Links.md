@@ -1,0 +1,465 @@
+**Smart Links**
+
+v0.1 (Draft)
+
+**1\. Overview**
+
+**Smart Links** are a simple, backwards-compatible way to represent references to resources (e.g., work items, incidents, documents) that:
+
+-   Look good and are readable in **plain text**, **Markdown**, and **HTML**.
+-   Are **accessible** (good anchor text, screen-reader-friendly).
+-   Can be **upgraded** to rich previews, chips, or cards **without breaking basic links**.
+-   Build on **existing, widely adopted standards** (Markdown, HTML, Open Graph, oEmbed-style JSON).
+
+This spec defines **three levels** of support:
+
+-   **Level 0 — Basic**: Copy behavior & anchor text rules only.
+-   **Level 1 — Structured**: Optional embedded metadata capsule (no network calls required).
+-   **Level 2 — Federated**: Optional preview endpoint and Open Graph for rich unfurls.
+
+Implementers can stop at Level 0 and still be “Smart Link conformant.”
+
+* * *
+
+**2\. Goals**
+
+-   **Simple to adopt**: A team can reach Level 0 in one sprint.
+-   **Backward compatible**: All Smart Links are valid, normal links in plain text, Markdown, and HTML.
+-   **Incremental**: Each level adds capabilities without breaking previous levels.
+-   **Standards-friendly**: Reuse existing patterns (OG, oEmbed-style JSON) rather than inventing new ones.
+-   **Accessible by default**: Good anchor text and link semantics are part of the spec.
+
+* * *
+
+**3\. Non-goals**
+
+Smart Links v0.1 does **not** define:
+
+-   A visual design (chips vs badges vs cards) — that’s up to the product/UI layer.
+-   A single global redirector or central aggregator.
+-   Any particular auth. mechanism (OIDC, SAML, etc. are out of scope).
+
+* * *
+
+**4\. Terminology**
+
+-   **Resource**: The thing being linked (e.g., “Task 2676014”, “INC12345678”, “Q3 Release Notes”).
+-   **Anchor text**: The visible text inside the <a> tag or Markdown \[...\].
+-   **Context text**: Optional plain text around the anchor, e.g., : Create pipeline….
+-   **Smart Link capsule**: A small JSON blob attached to a link that describes the resource.
+-   **Origin**: The application that owns the resource and serves its URL.
+
+* * *
+
+**5\. Smart Links Level 0 — Basic**
+
+Level 0 defines **anchor text rules** and **copy formats**. It requires no network calls or new endpoints.
+
+**5.1. Anchor text rules (required)**
+
+1.  **Anchors MUST be nouns or noun phrases** that clearly name the target resource.
+
+-   Example: Task 2676014 — Create pipeline to fetch Helm chart
+
+3.  **Anchors MUST NOT be**:
+
+-   “click here”, “here”, “this”, “more”
+-   Bare URLs (e.g., [https://example.com/…](https://example.com/…))
+
+5.  Anchors SHOULD be **meaningful out of context**, e.g. in a “list of links”.
+6.  Anchors SHOULD be **reasonably concise** (aim for ≤ ~70 characters).
+
+**Recommended patterns**:
+
+-   **Numbered resource**:  
+    {TYPE} {NUMBER} — {Short title}  
+    Examples:  
+    Task 2676014 — Create pipeline to fetch Helm chart  
+    INC12345678 — DB failover error
+-   **Unnumbered resource**:  
+    {Short title}  
+    Example: Q3 2026 Release Notes
+
+**5.2. Context text (optional but recommended)**
+
+Context text MAY appear **outside** the anchor to add detail:
+
+Task 2676014: Create pipeline to fetch Helm chart and add it to git
+^ anchor      ^ context
+
+In HTML/Markdown, that becomes:
+
+\[Task 2676014\]([https://example.com/workitems/2676014](https://example.com/workitems/2676014)): Create pipeline to fetch Helm chart and add it to git
+
+**5.3. Copy formats (required for Level 0)**
+
+A “Copy Smart Link” action SHOULD place **all** of the following on the clipboard, when possible:
+
+1.  **Plain text**
+2.  Task 2676014: Create pipeline to fetch Helm chart and add it to git
+3.  **Markdown**
+4.  \[Task 2676014\]([https://example.com/workitems/2676014](https://example.com/workitems/2676014)): Create pipeline to fetch Helm chart and add it to git
+5.  **HTML**
+6.  <a href="[https://example.com/workitems/2676014](https://example.com/workitems/2676014)">
+7.    Task 2676014
+8.  </a>: Create pipeline to fetch Helm chart and add it to git
+
+Consumers that understand Markdown or HTML will use those; others fall back to plain text.
+
+* * *
+
+**6\. Smart Links Level 1 — Structured (capsule, no network required)**
+
+Level 1 adds an **embedded metadata capsule** to HTML links. This capsule allows clients (chat, docs, editors) to render richer chips/cards **without any network calls**.
+
+**6.1. Capsule attribute**
+
+When copying as HTML, the link MAY include a data-smartlink attribute containing a small JSON document:
+
+<a href="[https://example.com/workitems/2676014](https://example.com/workitems/2676014)"
+
+   data-smartlink='{
+
+     "version": "0.1",
+
+     "type": "task",
+
+     "key": "2676014",
+
+     "title": "Create pipeline to fetch Helm chart and add it to git",
+
+     "status": "Active",
+
+     "url": "[https://example.com/workitems/2676014](https://example.com/workitems/2676014)",
+
+     "updated\_at": "2025-11-30T22:10:00Z"
+
+   }'>
+
+  Task 2676014
+
+</a>: Create pipeline to fetch Helm chart and add it to git
+
+**6.2. Capsule schema (v0.1)**
+
+All fields are **optional except type and one of (key, id, url)**. Consumers MUST ignore unknown fields.
+
+-   version (string): Smart Link capsule version, e.g. "0.1".
+-   type (string): Resource type, e.g. "task", "incident", "document".
+-   key (string): Human-readable identifier, e.g. "2676014", "INC12345678".
+-   id (string): Immutable ID, if different (e.g., a GUID or sys\_id).
+-   title (string): Human-readable title or name.
+-   status (string): Status in plain language, e.g. "Active", "Closed".
+-   url (string): Canonical URL to the resource (SHOULD match href).
+-   updated\_at (string, ISO-8601): Last updated timestamp.
+-   Additional fields MAY be included by implementations.
+
+**6.3. Consumer behavior**
+
+Clients that understand Smart Links MAY:
+
+1.  Parse data-smartlink JSON.
+2.  Render a compact chip/card using fields like type, key, title, status.
+3.  Fall back to the <a> tag’s visible text and href if:
+
+-   The attribute is absent.
+-   JSON parsing fails.
+-   Fields are missing.
+
+Clients MUST NOT break basic link behavior; they MUST still respect the href.
+
+* * *
+
+**7\. Smart Links Level 2 — Federated previews**
+
+Level 2 defines a simple way to fetch **fresh** metadata about a resource, building on oEmbed-style patterns. This is useful for hovercards, dynamic statuses, and cross-app previews.
+
+**Why /.well-known/smartlink?**
+
+The /.well-known/ prefix is **not arbitrary**; it comes from \[RFC 5785\], “Defining Well-Known URIs”. That RFC reserves a top-level path /.well-known/ on HTTP(S) origins for **discovery endpoints** that are shared across different products and services (for example, /.well-known/openid-configuration for OpenID Connect, or /.well-known/security.txt for security contact info).
+
+By placing the Smart Link preview endpoint at:
+
+/.well-known/smartlink
+
+we’re signalling that this is:
+
+-   A **standardized, discoverable** entry point for Smart Link metadata on a given origin.
+-   Intended for **cross-application use**, not just a one-off app-specific API.
+
+This also makes Smart Links easier to promote beyond our own environment: if other organizations or vendors adopt the same pattern, clients can look for Smart Link metadata in a consistent location on any domain, just like they do today for OpenID Connect or other well-known protocols.
+
+At the same time, deployments are free to expose an **equivalent app-specific endpoint** (for example, /api/smartlink/preview) and either proxy or alias it to /.well-known/smartlink internally—so we get the benefits of a clean, standard-ish URI without constraining individual teams’ internal API layouts.
+
+**7.1. Preview endpoint (recommended for Level 2)**
+
+An origin MAY expose a preview endpoint, for example:
+GET /.well-known/smartlink?url=<encoded-url>
+Or:
+GET /.well-known/smartlink?id=<id>&type=<type>
+
+**7.2. Response format (oEmbed-style JSON)**
+
+The endpoint SHOULD return JSON with:
+{
+  "version": "0.1",
+  "type": "rich",
+  "resource\_type": "task",
+  "key": "2676014",
+  "id": "0a1b2c3d4e5f67890123456789abcdef",
+  "title": "Task 2676014 — Create pipeline to fetch Helm chart and add it to git",
+  "status": "Active",
+  "url": "[https://example.com/workitems/2676014](https://example.com/workitems/2676014)",
+  "thumbnail\_url": "[https://example.com/workitems/2676014/thumb.png](https://example.com/workitems/2676014/thumb.png)",
+  "updated\_at": "2025-11-30T22:10:00Z"
+}
+
+Required:
+
+-   version (string)
+-   type (string) — SHOULD be "rich" for Smart Links
+-   resource\_type (string)
+-   One of (key, id, url)
+
+Other fields are optional and MAY be ignored by clients.
+
+**7.3. Client resolution order (example)**
+
+A Smart Link-aware client MAY:
+
+1.  Use **Level 1 capsule** if present.
+2.  If fresh data is needed, call the origin’s /.well-known/smartlink.
+3.  If that fails, fall back to:
+
+-   Open Graph tags, if it fetches the page.
+-   The anchor text + href only.
+
+**7.4. Open Graph as a generic fallback (optional)**
+
+For generic unfurlers (chat, social tools), the origin MAY also include Open Graph tags:
+<meta property="og:title" content="Task 2676014 — Create pipeline to fetch Helm chart and add it to git">
+<meta property="og:url" content="[https://example.com/workitems/2676014](https://example.com/workitems/2676014)">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Work item in project Foo">
+
+This is not required for Smart Links conformance, but strongly recommended as a compatibility feature.
+
+* * *
+
+**8\. Semantics & IDs (semantic vs. opaque)**
+
+Smart Links v0.1 is neutral on URL shape, but recommends:
+
+-   **Preferred**: Semantic URLs when feasible  
+    Example: [https://example.com/tasks/2676014-create-pipeline-to-fetch-helm-chart](https://example.com/tasks/2676014-create-pipeline-to-fetch-helm-chart)
+-   **Always accepted**: Opaque IDs (e.g., GUIDs, sys\_id)  
+    Example: [https://example.com/tasks/0a1b2c3d4e5f67890123456789abcdef](https://example.com/tasks/0a1b2c3d4e5f67890123456789abcdef)
+
+Capsules and preview endpoints SHOULD provide **both**:
+
+-   A human-readable key (like 2676014 or INC12345678).
+-   A stable id (if different) for durability.
+
+* * *
+
+**9\. Icon semantics and fetching (optional)**
+
+**9.1. Goals**
+
+Smart Link icons are optional, purely cosmetic decorations. The Smart Links spec defines how icon metadata is described and discovered, but does not mandate where icons are hosted or that they exist at all.
+
+-   Smart Links MUST remain fully usable (readable anchor + working link) if icons cannot be loaded.
+-   Icons MUST NOT block link rendering or interaction.
+-   The same resource\_type name MAY mean different things in different systems; icons must therefore be namespaced by system.
+-   Implementations MAY host icons per system, in a shared catalog, or bundle them directly in clients.
+
+**9.2. Namespacing: system + resource\_type → icon\_key**
+
+To avoid collisions (e.g. “service” in different systems), every Smart Link that wants an icon SHOULD carry enough information to uniquely identify its icon:
+
+-   system (string): a stable identifier for the origin system  
+    Examples: “itsm”, “dbportal”, “netsec”, “ado”
+-   type / resource\_type (string): type name inside that system  
+    Examples: “incident”, “database”, “service”, “task”
+
+From these, an icon key can be derived:
+
+icon\_key = system + ":" + resource\_type
+
+e.g. "itsm:incident", "dbportal:database", "netsec:service"
+
+Rule: Consumers MUST treat system + resource\_type (or an explicit icon\_key) as the basis for icon choice. The resource\_type alone is not guaranteed to be unique.
+
+**9.3. Icon fields in Smart Link data**
+
+Icon metadata is carried using optional fields in both Level 1 capsules and Level 2 preview responses.
+
+**9.3.1. Level 1 capsule (data-smartlink)**
+
+A Smart Link capsule MAY include:
+
+-   system (string) – origin system identifier.
+-   type (string) – resource type (already present in v0.1).
+-   icon\_key (string, optional) – explicit icon key.
+-   icon\_url (string, optional) – URL of an icon asset (SVG/PNG/etc.).
+
+Example capsule (in data-smartlink):
+{
+  "version": "0.1",
+  "system": "itsm",
+  "type": "incident",
+  "key": "INC123456",
+  "id": "0a1b2c3d4e5f6789",
+  "title": "Database outage in region A",
+  "status": "Open",
+  "url": "[https://itsm.example.com/incident/INC123456](https://itsm.example.com/incident/INC123456)",
+  "updated\_at": "2025-11-30T22:10:00Z",
+  "icon\_key": "itsm:incident",
+  "icon\_url": "[https://itsm.example.com/assets/icons/incident.svg](https://itsm.example.com/assets/icons/incident.svg)"
+}
+
+If icon\_key is omitted but system and type are present, clients MAY construct an icon key as system + ":" + type.
+
+**9.3.2. Level 2 preview response (/.well-known/smartlink)**
+
+The preview endpoint MAY return the same fields:
+{
+  "version": "0.1",
+  "type": "rich",
+  "system": "dbportal",
+  "resource\_type": "database",
+  "key": "db-00042",
+  "id": "9f8e7d6c5b4a3210",
+  "title": "db-00042 — Customer reporting database",
+  "status": "Provisioned",
+  "url": "[https://dbportal.example.com/databases/db-00042](https://dbportal.example.com/databases/db-00042)",
+  "thumbnail\_url": null,
+  "icon\_key": "dbportal:database",
+  "icon\_url": "[https://icons.example.net/smartlink/dbportal/database.svg](https://icons.example.net/smartlink/dbportal/database.svg)",
+  "updated\_at": "2025-11-30T22:10:00Z"
+}
+
+All icon fields are optional; clients MUST ignore unknown fields.
+
+**9.4. Client icon resolution order**
+
+Clients that wish to show icons SHOULD follow this best-effort resolution order:
+
+1.  Local/client mapping (preferred)
+
+-   Use a local map from icon\_key (or system + type) to a built-in icon, for example:
+
+-   "itsm:incident" → local “incident” icon
+-   "dbportal:database" → local “database” icon
+
+-   This requires no network access and allows theming (light/dark/high-contrast).
+
+3.  icon\_url (optional)
+
+-   If there is no local mapping and icon\_url is present, the client MAY fetch the icon from that URL (whether it is hosted by the origin system, a shared catalog, or a CDN).
+-   Icon fetching MUST be best-effort and MUST NOT block rendering of the anchor or card. If the fetch is slow or fails, the client SHOULD fall back to a generic icon or no icon.
+
+5.  Generic fallback
+
+-   If no icon can be resolved, the client MAY use a generic icon based on resource\_type (for example a generic “ticket” or “database” icon) or a generic “link” icon.
+
+Requirement: Icon lookup MUST NOT prevent the link from being displayed or activated. Links must always render with visible anchor text and a working href regardless of icon availability.
+
+**9.5. Icon source flexibility**
+
+The Smart Links v0.1 spec is neutral about where icons are hosted:
+
+-   Icons MAY be bundled directly into clients (design-system assets).
+-   Icons MAY be served by each origin system (for example: [https://app.example.com/icons/{type}.svg](https://app.example.com/icons/%7btype%7d.svg)).
+-   Icons MAY be served by a central icon catalog (for example: [https://icons.example.net/smartlink/{system}/{type}.svg](https://icons.example.net/smartlink/%7bsystem%7d/%7btype%7d.svg)).
+
+Implementations are free to mix these approaches. For example:
+
+-   A client might have local icons for common system:type combinations, and only use icon\_url for rare or custom types.
+-   Some systems might not provide icons at all; clients would then rely solely on local mappings and generic fallbacks.
+
+The spec only standardizes how icon metadata is described (system, type, icon\_key, icon\_url) and how clients should gracefully fall back. It does not introduce any new mandatory infrastructure or single point of failure for icons.
+
+**9.6. Examples (generic)**
+
+**9.6.1. ITSM incident (origin-hosted icon)**
+
+Example HTML:
+<a href="[https://itsm.example.com/incident/INC123456](https://itsm.example.com/incident/INC123456)"
+   data-smartlink='{
+     "version": "0.1",
+     "system": "itsm",
+     "type": "incident",
+     "key": "INC123456",
+     "title": "Database outage in region A",
+     "status": "Open",
+     "url": "[https://itsm.example.com/incident/INC123456](https://itsm.example.com/incident/INC123456)",
+     "icon\_key": "itsm:incident",
+     "icon\_url": "[https://itsm.example.com/assets/icons/incident.svg](https://itsm.example.com/assets/icons/incident.svg)"
+   }'>
+  INC123456
+</a>: Database outage in region A
+
+**9.6.2. Database portal entry (central icon catalog)**
+
+Example HTML:
+<a href="[https://dbportal.example.com/databases/db-00042](https://dbportal.example.com/databases/db-00042)"
+   data-smartlink='{
+     "version": "0.1",
+     "system": "dbportal",
+     "type": "database",
+     "key": "db-00042",
+     "title": "db-00042 — Customer reporting database",
+     "status": "Provisioned",
+     "url": "[https://dbportal.example.com/databases/db-00042](https://dbportal.example.com/databases/db-00042)",
+     "icon\_key": "dbportal:database",
+     "icon\_url": "[https://icons.example.net/smartlink/dbportal/database.svg](https://icons.example.net/smartlink/dbportal/database.svg)"
+   }'>
+  db-00042
+</a>: Customer reporting database
+
+Clients MAY ignore icon\_url and simply use a local icon for "dbportal:database" if one exists.
+
+* * *
+
+**10\. Accessibility considerations**
+
+Implementations SHOULD:
+
+-   Follow the **anchor text rules** (Section 5.1) to ensure link purpose is clear.
+-   Avoid anchors like “click here” or raw URLs.
+-   Ensure links are keyboard-focusable and have a visible focus indicator.
+-   Use ARIA attributes (aria-label, aria-labelledby) only to improve or provide the accessible name, not to hide important visible text.
+
+* * *
+
+**11\. Versioning & extensibility**
+
+-   version fields in capsules and preview endpoints refer to the **Smart Link spec version**, not the resource version.
+-   Implementations MUST ignore unknown fields in JSON capsules and preview responses.
+-   Future versions MAY:
+
+-   Add fields.
+-   Define additional endpoints or auth patterns.
+-   Add more levels (e.g., analytics, annotations).
+
+* * *
+
+**12\. Conformance summary**
+
+An implementation is:
+
+-   **Smart Link Level 0 conformant** if:
+
+-   It follows anchor text rules (5.1).
+-   Its “Copy Smart Link” provides at least plain text, Markdown, and HTML (5.3).
+
+-   **Smart Link Level 1 conformant** if:
+
+-   It is Level 0 conformant.
+-   It includes a valid data-smartlink capsule in HTML (6.1, 6.2).
+
+-   **Smart Link Level 2 conformant** if:
+
+-   It is Level 1 conformant.
+-   It exposes a /.well-known/smartlink endpoint that returns valid JSON (7.1, 7.2).
