@@ -178,7 +178,7 @@ we’re signalling that this is:
 
 This also makes Smart Links easier to promote beyond our own environment: if other organizations or vendors adopt the same pattern, clients can look for Smart Link metadata in a consistent location on any domain, just like they do today for OpenID Connect or other well-known protocols.
 
-At the same time, deployments are free to expose an **equivalent app-specific endpoint** (for example, `/api/smartlink/previe`w) and either proxy or alias it to `/.well-known/smartlink` internally—so we get the benefits of a clean, standard-ish URI without constraining individual teams’ internal API layouts.
+At the same time, deployments are free to expose an **equivalent app-specific endpoint** (for example, `/api/smartlink/preview`) and either proxy or alias it to `/.well-known/smartlink` internally—so we get the benefits of a clean, standard-ish URI without constraining individual teams’ internal API layouts.
 
 **7.1. Preview endpoint (recommended for Level 2)**
 
