@@ -57,18 +57,19 @@ Level 0 defines **anchor text rules** and **copy formats**. It requires no netwo
 
 **5.1. Anchor text rules (required)**
 
-1.  **Anchors MUST be nouns or noun phrases** that clearly name the target resource.
+1.  **Anchors _must_ be nouns or noun phrases** that clearly name the target resource.
       -   Example: Task 2676014 — Create pipeline to fetch Helm chart
-2.  **Anchors MUST NOT be**:
+2.  **Anchors _must not_ be**:
       -   “click here”, “here”, “this”, “more”
     -   Bare URLs (e.g., [https://example.com/…](https://example.com/…))
-3.  Anchors SHOULD be **meaningful out of context**, e.g. in a “list of links”.
-4.  Anchors SHOULD be **reasonably concise** (aim for ≤ ~70 characters).
+3.  Anchors _should_ be **meaningful out of context**, e.g. in a “list of links”.
+4.  Anchors _should_ be **reasonably concise** (aim for ≤ ~70 characters).
 
 **Recommended patterns**:
 
--   **Numbered resource**:  
+- **Numbered resource**:
     `{TYPE} {NUMBER} — {Short title}`
+
     Examples:  
     Task 2676014 — Create pipeline to fetch Helm chart  
     INC12345678 — DB failover error
@@ -78,7 +79,7 @@ Level 0 defines **anchor text rules** and **copy formats**. It requires no netwo
 
 **5.2. Context text (optional but recommended)**
 
-Context text MAY appear **outside** the anchor to add detail:
+Context text _may_ appear **outside** the anchor to add detail:
 
 Task 2676014: Create pipeline to fetch Helm chart and add it to git
 ^ anchor      ^ context
@@ -138,7 +139,7 @@ All fields are **optional except type and one of (key, id, url)**. Consumers MUS
 -   Additional fields MAY be included by implementations.
 
 **6.3. Consumer behavior**
-Clients that understand Smart Links MAY:
+Clients that understand Smart Links _may_:
 1.  Parse data-smartlink JSON.
 2.  Render a compact chip/card using fields like `type`, `key`, `title`, `status`.
 3.  Fall back to the <a> tag’s visible text and href if:
@@ -146,7 +147,7 @@ Clients that understand Smart Links MAY:
     -   JSON parsing fails.
     -   Fields are missing.
 
-Clients MUST NOT break basic link behavior; they MUST still respect the href.
+Clients _must not_ break basic link behavior; they MUST still respect the href.
 
 * * *
 
@@ -177,7 +178,7 @@ Or:
 
 **7.2. Response format (oEmbed-style JSON)**
 
-The endpoint SHOULD return JSON with:
+The endpoint _should_ return JSON with:
 ```
 {
   "version": "0.1",
@@ -199,7 +200,7 @@ Required:
 - `resource\_type` (string)
 - One of (`key`, `id`, `url`)
 
-Other fields are optional and MAY be ignored by clients.
+Other fields are optional and _may_ be ignored by clients.
 
 **7.3. Client resolution order (example)**
 
@@ -244,15 +245,14 @@ Capsules and preview endpoints SHOULD provide **both**:
 
 Smart Link icons are optional, purely cosmetic decorations. The Smart Links spec defines how icon metadata is described and discovered, but does not mandate where icons are hosted or that they exist at all.
 
-- Smart Links MUST remain fully usable (readable anchor + working link) if icons cannot be loaded.
-- Icons MUST NOT block link rendering or interaction.
+- Smart Links _must_ remain fully usable (readable anchor + working link) if icons cannot be loaded.
+- Icons _must not_ block link rendering or interaction.
 - The same resource\_type name MAY mean different things in different systems; icons must therefore be namespaced by system.
 - Implementations MAY host icons per system, in a shared catalog, or bundle them directly in clients.
 
 **9.2. Namespacing: `system` + `resource\_type` → `icon\_key`**
 
 To avoid collisions (e.g. “service” in different systems), every Smart Link that wants an icon SHOULD carry enough information to uniquely identify its icon:
-
 -   system (string): a stable identifier for the origin system  
     Examples: “itsm”, “dbportal”, “netsec”, “ado”
 -   type / resource\_type (string): type name inside that system  
@@ -264,7 +264,7 @@ From these, an icon key can be derived:
 
 e.g. "itsm:incident", "dbportal:database", "netsec:service"
 
-Rule: Consumers MUST treat system + resource\_type (or an explicit icon\_key) as the basis for icon choice. The resource\_type alone is not guaranteed to be unique.
+Rule: Consumers _must_ treat system + resource\_type (or an explicit icon\_key) as the basis for icon choice. The resource\_type alone is not guaranteed to be unique.
 
 **Hierarchical system identifiers.**  
 The `system` identifier MAY be **hierarchical**, using dot-separated segments to distinguish families or instances of systems. For example:
@@ -312,7 +312,7 @@ If `icon\_key` is omitted but system and type are present, clients MAY construct
 
 **9.3.2. Level 2 preview response (`/.well-known/smartlink`)**
 
-The preview endpoint MAY return the same fields:
+The preview endpoint _may_ return the same fields:
 ```
 {
   "version": "0.1",
@@ -349,26 +349,25 @@ Clients that wish to show icons SHOULD follow this best-effort resolution order:
 3.  `icon\_url` (optional)
 
 -   If there is no local mapping and `icon\_url` is present, the client MAY fetch the icon from that URL (whether it is hosted by the origin system, a shared catalog, or a CDN).
--   Icon fetching MUST be best-effort and MUST NOT block rendering of the anchor or card. If the fetch is slow or fails, the client SHOULD fall back to a generic icon or no icon.
+-   Icon fetching _must_ be best-effort and _must nbot_ block rendering of the anchor or card. If the fetch is slow or fails, the client _should_ fall back to a generic icon or no icon.
 
 5.  Generic fallback
 
--   If no icon can be resolved, the client MAY use a generic icon based on `resource\_type` (for example a generic “ticket” or “database” icon) or a generic “link” icon.
+-   If no icon can be resolved, the client _may_ use a generic icon based on `resource\_type` (for example a generic “ticket” or “database” icon) or a generic “link” icon.
 
-Requirement: Icon lookup MUST NOT prevent the link from being displayed or activated. Links must always render with visible anchor text and a working href regardless of icon availability.
+Requirement: Icon lookup _must not_ prevent the link from being displayed or activated. Links must always render with visible anchor text and a working href regardless of icon availability.
 
 **9.5. Icon source flexibility**
 
 The Smart Links v0.1 spec is neutral about where icons are hosted:
-
--   Icons MAY be bundled directly into clients (design-system assets).
--   Icons MAY be served by each origin system (for example: [https://app.example.com/icons/{type}.svg](https://app.example.com/icons/%7btype%7d.svg)).
--   Icons MAY be served by a central icon catalog (for example: [https://icons.example.net/smartlink/{system}/{type}.svg](https://icons.example.net/smartlink/%7bsystem%7d/%7btype%7d.svg)).
+- Icons MAY be bundled directly into clients (design-system assets).
+- Icons MAY be served by each origin system (for example: [https://app.example.com/icons/{type}.svg](https://app.example.com/icons/%7btype%7d.svg)).
+- Icons MAY be served by a central icon catalog (for example: [https://icons.example.net/smartlink/{system}/{type}.svg](https://icons.example.net/smartlink/%7bsystem%7d/%7btype%7d.svg)).
 
 Implementations are free to mix these approaches. For example:
 
--   A client might have local icons for common `system:type` combinations, and only use `icon\_url` for rare or custom types.
--   Some systems might not provide icons at all; clients would then rely solely on local mappings and generic fallbacks.
+- A client might have local icons for common `system:type` combinations, and only use `icon\_url` for rare or custom types.
+- Some systems might not provide icons at all; clients would then rely solely on local mappings and generic fallbacks.
 
 The spec only standardizes how icon metadata is described (`system`, `type`, `icon\_key`, `icon\_url`) and how clients should gracefully fall back. It does not introduce any new mandatory infrastructure or single point of failure for icons.
 
@@ -412,48 +411,39 @@ Example HTML:
   db-00042
 </a>: Customer reporting database
 ```
-Clients MAY ignore `icon\_url` and simply use a local icon for "dbportal:database" if one exists.
+Clients _may_ ignore `icon\_url` and simply use a local icon for "dbportal:database" if one exists.
 
 * * *
 
 **10\. Accessibility considerations**
 
-Implementations SHOULD:
-
--   Follow the **anchor text rules** (Section 5.1) to ensure link purpose is clear.
--   Avoid anchors like “click here” or raw URLs.
--   Ensure links are keyboard-focusable and have a visible focus indicator.
--   Use ARIA attributes (aria-label, aria-labelledby) only to improve or provide the accessible name, not to hide important visible text.
+Implementations _should_:
+- Follow the **anchor text rules** (Section 5.1) to ensure link purpose is clear.
+- Avoid anchors like “click here” or raw URLs.
+- Ensure links are keyboard-focusable and have a visible focus indicator.
+- Use ARIA attributes (aria-label, aria-labelledby) only to improve or provide the accessible name, not to hide important visible text.
 
 * * *
 
 **11\. Versioning & extensibility**
-
--   version fields in capsules and preview endpoints refer to the **Smart Link spec version**, not the resource version.
--   Implementations MUST ignore unknown fields in JSON capsules and preview responses.
--   Future versions MAY:
-
--   Add fields.
--   Define additional endpoints or auth patterns.
--   Add more levels (e.g., analytics, annotations).
+- version fields in capsules and preview endpoints refer to the **Smart Link spec version**, not the resource version.
+- Implementations _must_ ignore unknown fields in JSON capsules and preview responses.
+- Future versions _may_:
+    - Add fields.
+    - Define additional endpoints or auth patterns.
+    - Add more levels (e.g., analytics, annotations).
 
 * * *
 
 **12\. Conformance summary**
 
 An implementation is:
-
--   **Smart Link Level 0 conformant** if:
-
--   It follows anchor text rules (5.1).
--   Its “Copy Smart Link” provides at least plain text, Markdown, and HTML (5.3).
-
--   **Smart Link Level 1 conformant** if:
-
--   It is Level 0 conformant.
--   It includes a valid data-smartlink capsule in HTML (6.1, 6.2).
-
--   **Smart Link Level 2 conformant** if:
-
--   It is Level 1 conformant.
--   It exposes a `/.well-known/smartlink` endpoint that returns valid JSON (7.1, 7.2).
+- **Smart Link Level 0 conformant** if:
+    - It follows anchor text rules (5.1).
+    - Its “Copy Smart Link” provides at least plain text, Markdown, and HTML (5.3).
+- **Smart Link Level 1 conformant** if:
+    - It is Level 0 conformant.
+    - It includes a valid data-smartlink capsule in HTML (6.1, 6.2).
+- **Smart Link Level 2 conformant** if:
+    - It is Level 1 conformant.
+    - It exposes a `/.well-known/smartlink` endpoint that returns valid JSON (7.1, 7.2).
