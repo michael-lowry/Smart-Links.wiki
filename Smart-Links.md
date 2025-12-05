@@ -63,7 +63,7 @@ Smart Links v0.1 does **not** define:
 
 Level 0 defines the **anchor text rules** and **optional context text** for SLM. It requires no changes to copy behavior, no network calls, and no new endpoints. This level can be adopted purely as a writing and design convention.
 
-## Anchor text rules (required for Level 0)
+## 5.1 Anchor text rules (required for Level 0)
 
 1.  Anchors MUST be nouns or noun phrases that clearly name the target resource.  
     Example:  
@@ -90,13 +90,15 @@ Recommended patterns:
     Q3 2026 Release Notes
     
 
-## Context text (optional but recommended)
+## 5.2 Context text (optional but recommended)
 
 Context text MAY appear outside the anchor to add detail, keeping the anchor itself short and focused on naming the resource.
 
 Example:
-    `Task 2676014: Create pipeline to fetch Helm chart and add it to git`
-    `^ anchor       ^ context`
+```
+Task 2676014: Create pipeline to fetch Helm chart and add it to git
+^ anchor      ^ context
+```
     
 In HTML/Markdown, that becomes:
     `[Task 2676014](https://example.com/workitems/2676014): Create pipeline to fetch Helm chart and add it to git`
@@ -110,7 +112,7 @@ Any implementation that follows these anchor and context rules is **SLM Level 0 
 Level 1 adds a standard **“Copy Smart Link”** behavior so links can be pasted consistently into email, chat, and documentation.
 Level 1 still requires no network calls or new endpoints.
 
-## Copy formats (required for Level 1)
+## 6.1 Copy formats (required for Level 1)
 
 A **“Copy Smart Link”** action _should_ place all of the following on the clipboard, when possible. This allows different target applications to choose the format they understand best.
 
