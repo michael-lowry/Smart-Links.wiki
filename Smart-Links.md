@@ -73,8 +73,9 @@ Level 0 defines **anchor text rules** and **copy formats**. It requires no netwo
     Examples:  
     Task 2676014 — Create pipeline to fetch Helm chart  
     INC12345678 — DB failover error
--   **Unnumbered resource**:  
-    `{Short title}  `
+- **Unnumbered resource**:  
+    `{Short title}`
+
     Example: Q3 2026 Release Notes
 
 **5.2. Context text (optional but recommended)**
@@ -128,24 +129,24 @@ When copying as HTML, the link MAY include a data-smartlink attribute containing
 
 **6.2. Capsule schema (v0.1)**
 All fields are **optional except type and one of (key, id, url)**. Consumers MUST ignore unknown fields.
--   `version` (string): Smart Link capsule version, e.g. "0.1".
--   `type` (string): Resource type, e.g. "task", "incident", "document".
--   `key` (string): Human-readable identifier, e.g. "2676014", "INC12345678".
--   `id` (string): Immutable ID, if different (e.g., a GUID or sys\_id).
--   `title` (string): Human-readable title or name.
--   `status` (string): Status in plain language, e.g. "Active", "Closed".
--   `url` (string): Canonical URL to the resource (SHOULD match href).
--   `updated\_at` (string, ISO-8601): Last updated timestamp.
--   Additional fields MAY be included by implementations.
+- `version` (string): Smart Link capsule version, e.g. "0.1".
+- `type` (string): Resource type, e.g. "task", "incident", "document".
+- `key` (string): Human-readable identifier, e.g. "2676014", "INC12345678".
+- `id` (string): Immutable ID, if different (e.g., a GUID or sys\_id).
+- `title` (string): Human-readable title or name.
+- `status` (string): Status in plain language, e.g. "Active", "Closed".
+- `url` (string): Canonical URL to the resource (SHOULD match href).
+- `updated\_at` (string, ISO-8601): Last updated timestamp.
+- Additional fields MAY be included by implementations.
 
 **6.3. Consumer behavior**
 Clients that understand Smart Links _may_:
-1.  Parse data-smartlink JSON.
-2.  Render a compact chip/card using fields like `type`, `key`, `title`, `status`.
-3.  Fall back to the <a> tag’s visible text and href if:
-    -   The attribute is absent.
-    -   JSON parsing fails.
-    -   Fields are missing.
+1. Parse data-smartlink JSON.
+2. Render a compact chip/card using fields like `type`, `key`, `title`, `status`.
+3. Fall back to the <a> tag’s visible text and href if:
+    - The attribute is absent.
+    - JSON parsing fails.
+    - Fields are missing.
 
 Clients _must not_ break basic link behavior; they MUST still respect the href.
 
@@ -205,9 +206,9 @@ Other fields are optional and _may_ be ignored by clients.
 **7.3. Client resolution order (example)**
 
 A Smart Link-aware client MAY:
-1.  Use **Level 1 capsule** if present.
-2.  If fresh data is needed, call the origin’s `/.well-known/smartlink`.
-3.  If that fails, fall back to:
+1. Use **Level 1 capsule** if present.
+2. If fresh data is needed, call the origin’s `/.well-known/smartlink`.
+3. If that fails, fall back to:
     - Open Graph tags, if it fetches the page.
     - The anchor text + href only.
 
@@ -229,9 +230,9 @@ This is not required for Smart Links conformance, but strongly recommended as a 
 
 Smart Links v0.1 is neutral on URL shape, but recommends:
 - **Preferred**: Semantic URLs when feasible  
-  Example: [https://example.com/tasks/2676014-create-pipeline-to-fetch-helm-chart](https://example.com/tasks/2676014-create-pipeline-to-fetch-helm-chart)
+    Example: [https://example.com/tasks/2676014-create-pipeline-to-fetch-helm-chart](https://example.com/tasks/2676014-create-pipeline-to-fetch-helm-chart)
 - **Always accepted**: Opaque IDs (e.g., GUIDs, sys\_id)  
-  Example: [https://example.com/tasks/0a1b2c3d4e5f67890123456789abcdef](https://example.com/tasks/0a1b2c3d4e5f67890123456789abcdef)
+    Example: [https://example.com/tasks/0a1b2c3d4e5f67890123456789abcdef](https://example.com/tasks/0a1b2c3d4e5f67890123456789abcdef)
 
 Capsules and preview endpoints SHOULD provide **both**:
 - A human-readable key (like 2676014 or INC12345678).
@@ -253,9 +254,9 @@ Smart Link icons are optional, purely cosmetic decorations. The Smart Links spec
 **9.2. Namespacing: `system` + `resource\_type` → `icon\_key`**
 
 To avoid collisions (e.g. “service” in different systems), every Smart Link that wants an icon SHOULD carry enough information to uniquely identify its icon:
--   system (string): a stable identifier for the origin system  
+- system (string): a stable identifier for the origin system  
     Examples: “itsm”, “dbportal”, “netsec”, “ado”
--   type / resource\_type (string): type name inside that system  
+- type / resource\_type (string): type name inside that system  
     Examples: “incident”, “database”, “service”, “task”
 
 From these, an icon key can be derived:
@@ -338,22 +339,15 @@ All icon fields are optional; clients MUST ignore unknown fields.
 Clients that wish to show icons SHOULD follow this best-effort resolution order:
 
 1.  Local/client mapping (preferred)
-
--   Use a local map from `icon\_key` (or `system` + `type`) to a built-in icon, for example:
-
--   "itsm:incident" → local “incident” icon
--   "dbportal:database" → local “database” icon
-
--   This requires no network access and allows theming (light/dark/high-contrast).
-
+- Use a local map from `icon\_key` (or `system` + `type`) to a built-in icon, for example:
+    - "itsm:incident" → local “incident” icon
+    - "dbportal:database" → local “database” icon
+- This requires no network access and allows theming (light/dark/high-contrast).
 3.  `icon\_url` (optional)
-
--   If there is no local mapping and `icon\_url` is present, the client MAY fetch the icon from that URL (whether it is hosted by the origin system, a shared catalog, or a CDN).
--   Icon fetching _must_ be best-effort and _must nbot_ block rendering of the anchor or card. If the fetch is slow or fails, the client _should_ fall back to a generic icon or no icon.
-
+- If there is no local mapping and `icon\_url` is present, the client MAY fetch the icon from that URL (whether it is hosted by the origin system, a shared catalog, or a CDN).
+- Icon fetching _must_ be best-effort and _must nbot_ block rendering of the anchor or card. If the fetch is slow or fails, the client _should_ fall back to a generic icon or no icon.
 5.  Generic fallback
-
--   If no icon can be resolved, the client _may_ use a generic icon based on `resource\_type` (for example a generic “ticket” or “database” icon) or a generic “link” icon.
+- If no icon can be resolved, the client _may_ use a generic icon based on `resource\_type` (for example a generic “ticket” or “database” icon) or a generic “link” icon.
 
 Requirement: Icon lookup _must not_ prevent the link from being displayed or activated. Links must always render with visible anchor text and a working href regardless of icon availability.
 
@@ -426,7 +420,7 @@ Implementations _should_:
 * * *
 
 **11\. Versioning & extensibility**
-- version fields in capsules and preview endpoints refer to the **Smart Link spec version**, not the resource version.
+- The `version` field in capsules and preview endpoints refers to the **Smart Link spec version**, not the resource version.
 - Implementations _must_ ignore unknown fields in JSON capsules and preview responses.
 - Future versions _may_:
     - Add fields.
