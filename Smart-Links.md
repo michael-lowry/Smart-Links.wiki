@@ -26,7 +26,7 @@ Implementers can stop at Level 0 and still be “Smart Link conformant.”
 -   **Simple to adopt**: A team can reach Level 0 in one sprint.
 -   **Backward compatible**: All Smart Links are valid, normal links in plain text, Markdown, and HTML.
 -   **Incremental**: Each level adds capabilities without breaking previous levels.
--   **Standards-friendly**: Reuse existing patterns (OG, oEmbed-style JSON) rather than inventing new ones.
+-   **Standards-friendly**: Reuse existing patterns (Open Graph, oEmbed-style JSON) rather than inventing new ones.
 -   **Accessible by default**: Good anchor text and link semantics are part of the spec.
 
 * * *
@@ -116,29 +116,20 @@ Level 1 adds an **embedded metadata capsule** to HTML links. This capsule allows
 
 When copying as HTML, the link MAY include a data-smartlink attribute containing a small JSON document:
 
+```
 <a href="[https://example.com/workitems/2676014](https://example.com/workitems/2676014)"
-
    data-smartlink='{
-
      "version": "0.1",
-
      "type": "task",
-
      "key": "2676014",
-
      "title": "Create pipeline to fetch Helm chart and add it to git",
-
      "status": "Active",
-
      "url": "[https://example.com/workitems/2676014](https://example.com/workitems/2676014)",
-
      "updated\_at": "2025-11-30T22:10:00Z"
-
    }'>
-
   Task 2676014
-
 </a>: Create pipeline to fetch Helm chart and add it to git
+```
 
 **6.2. Capsule schema (v0.1)**
 
@@ -174,14 +165,12 @@ Clients MUST NOT break basic link behavior; they MUST still respect the href.
 
 Level 2 defines a simple way to fetch **fresh** metadata about a resource, building on oEmbed-style patterns. This is useful for hovercards, dynamic statuses, and cross-app previews.
 
-**Why /.well-known/smartlink?**
+**Why `/.well-known/smartlink?`**
 
-The /.well-known/ prefix is **not arbitrary**; it comes from \[RFC 5785\], “Defining Well-Known URIs”. That RFC reserves a top-level path /.well-known/ on HTTP(S) origins for **discovery endpoints** that are shared across different products and services (for example, /.well-known/openid-configuration for OpenID Connect, or /.well-known/security.txt for security contact info).
+The /.well-known/ prefix is **not arbitrary**; it comes from \[RFC 5785\], “Defining Well-Known URIs”. That RFC reserves a top-level path `/.well-known/` on HTTP(S) origins for **discovery endpoints** that are shared across different products and services (for example, `/.well-known/openid-configuration` for OpenID Connect, or `/.well-known/security.txt` for security contact info).
 
 By placing the Smart Link preview endpoint at:
-
-/.well-known/smartlink
-
+`/.well-known/smartlink`
 we’re signalling that this is:
 
 -   A **standardized, discoverable** entry point for Smart Link metadata on a given origin.
@@ -189,18 +178,19 @@ we’re signalling that this is:
 
 This also makes Smart Links easier to promote beyond our own environment: if other organizations or vendors adopt the same pattern, clients can look for Smart Link metadata in a consistent location on any domain, just like they do today for OpenID Connect or other well-known protocols.
 
-At the same time, deployments are free to expose an **equivalent app-specific endpoint** (for example, /api/smartlink/preview) and either proxy or alias it to /.well-known/smartlink internally—so we get the benefits of a clean, standard-ish URI without constraining individual teams’ internal API layouts.
+At the same time, deployments are free to expose an **equivalent app-specific endpoint** (for example, `/api/smartlink/previe`w) and either proxy or alias it to `/.well-known/smartlink` internally—so we get the benefits of a clean, standard-ish URI without constraining individual teams’ internal API layouts.
 
 **7.1. Preview endpoint (recommended for Level 2)**
 
 An origin MAY expose a preview endpoint, for example:
-GET /.well-known/smartlink?url=<encoded-url>
+`GET /.well-known/smartlink?url=<encoded-url>`
 Or:
-GET /.well-known/smartlink?id=<id>&type=<type>
+`GET /.well-known/smartlink?id=<id>&type=<type>`
 
 **7.2. Response format (oEmbed-style JSON)**
 
 The endpoint SHOULD return JSON with:
+```
 {
   "version": "0.1",
   "type": "rich",
@@ -213,6 +203,7 @@ The endpoint SHOULD return JSON with:
   "thumbnail\_url": "[https://example.com/workitems/2676014/thumb.png](https://example.com/workitems/2676014/thumb.png)",
   "updated\_at": "2025-11-30T22:10:00Z"
 }
+```
 
 Required:
 
@@ -228,7 +219,7 @@ Other fields are optional and MAY be ignored by clients.
 A Smart Link-aware client MAY:
 
 1.  Use **Level 1 capsule** if present.
-2.  If fresh data is needed, call the origin’s /.well-known/smartlink.
+2.  If fresh data is needed, call the origin’s `/.well-known/smartlink`.
 3.  If that fails, fall back to:
 
 -   Open Graph tags, if it fetches the page.
@@ -273,7 +264,7 @@ Smart Link icons are optional, purely cosmetic decorations. The Smart Links spec
 -   The same resource\_type name MAY mean different things in different systems; icons must therefore be namespaced by system.
 -   Implementations MAY host icons per system, in a shared catalog, or bundle them directly in clients.
 
-**9.2. Namespacing: system + resource\_type → icon\_key**
+**9.2. Namespacing: `system` + `resource\_type` → `icon\_key`**
 
 To avoid collisions (e.g. “service” in different systems), every Smart Link that wants an icon SHOULD carry enough information to uniquely identify its icon:
 
@@ -284,7 +275,7 @@ To avoid collisions (e.g. “service” in different systems), every Smart Link 
 
 From these, an icon key can be derived:
 
-icon\_key = system + ":" + resource\_type
+`icon\_key` = `system` + ":" + `resource\_type`
 
 e.g. "itsm:incident", "dbportal:database", "netsec:service"
 
@@ -298,12 +289,13 @@ Icon metadata is carried using optional fields in both Level 1 capsules and Leve
 
 A Smart Link capsule MAY include:
 
--   system (string) – origin system identifier.
--   type (string) – resource type (already present in v0.1).
--   icon\_key (string, optional) – explicit icon key.
--   icon\_url (string, optional) – URL of an icon asset (SVG/PNG/etc.).
+-   `system` (string) – origin system identifier.
+-   `type` (string) – resource type (already present in v0.1).
+-   `icon\_key` (string, optional) – explicit icon key.
+-   `icon\_url` (string, optional) – URL of an icon asset (SVG/PNG/etc.).
 
 Example capsule (in data-smartlink):
+```
 {
   "version": "0.1",
   "system": "itsm",
@@ -317,12 +309,14 @@ Example capsule (in data-smartlink):
   "icon\_key": "itsm:incident",
   "icon\_url": "[https://itsm.example.com/assets/icons/incident.svg](https://itsm.example.com/assets/icons/incident.svg)"
 }
+```
 
-If icon\_key is omitted but system and type are present, clients MAY construct an icon key as system + ":" + type.
+If `icon\_key` is omitted but system and type are present, clients MAY construct an icon key as `system` + ":" + `type`.
 
-**9.3.2. Level 2 preview response (/.well-known/smartlink)**
+**9.3.2. Level 2 preview response (`/.well-known/smartlink`)**
 
 The preview endpoint MAY return the same fields:
+```
 {
   "version": "0.1",
   "type": "rich",
@@ -338,6 +332,7 @@ The preview endpoint MAY return the same fields:
   "icon\_url": "[https://icons.example.net/smartlink/dbportal/database.svg](https://icons.example.net/smartlink/dbportal/database.svg)",
   "updated\_at": "2025-11-30T22:10:00Z"
 }
+```
 
 All icon fields are optional; clients MUST ignore unknown fields.
 
@@ -347,21 +342,21 @@ Clients that wish to show icons SHOULD follow this best-effort resolution order:
 
 1.  Local/client mapping (preferred)
 
--   Use a local map from icon\_key (or system + type) to a built-in icon, for example:
+-   Use a local map from `icon\_key` (or `system` + `type`) to a built-in icon, for example:
 
 -   "itsm:incident" → local “incident” icon
 -   "dbportal:database" → local “database” icon
 
 -   This requires no network access and allows theming (light/dark/high-contrast).
 
-3.  icon\_url (optional)
+3.  `icon\_url` (optional)
 
--   If there is no local mapping and icon\_url is present, the client MAY fetch the icon from that URL (whether it is hosted by the origin system, a shared catalog, or a CDN).
+-   If there is no local mapping and `icon\_url` is present, the client MAY fetch the icon from that URL (whether it is hosted by the origin system, a shared catalog, or a CDN).
 -   Icon fetching MUST be best-effort and MUST NOT block rendering of the anchor or card. If the fetch is slow or fails, the client SHOULD fall back to a generic icon or no icon.
 
 5.  Generic fallback
 
--   If no icon can be resolved, the client MAY use a generic icon based on resource\_type (for example a generic “ticket” or “database” icon) or a generic “link” icon.
+-   If no icon can be resolved, the client MAY use a generic icon based on `resource\_type` (for example a generic “ticket” or “database” icon) or a generic “link” icon.
 
 Requirement: Icon lookup MUST NOT prevent the link from being displayed or activated. Links must always render with visible anchor text and a working href regardless of icon availability.
 
@@ -375,16 +370,17 @@ The Smart Links v0.1 spec is neutral about where icons are hosted:
 
 Implementations are free to mix these approaches. For example:
 
--   A client might have local icons for common system:type combinations, and only use icon\_url for rare or custom types.
+-   A client might have local icons for common `system:type` combinations, and only use `icon\_url` for rare or custom types.
 -   Some systems might not provide icons at all; clients would then rely solely on local mappings and generic fallbacks.
 
-The spec only standardizes how icon metadata is described (system, type, icon\_key, icon\_url) and how clients should gracefully fall back. It does not introduce any new mandatory infrastructure or single point of failure for icons.
+The spec only standardizes how icon metadata is described (`system`, `type`, `icon\_key`, `icon\_url`) and how clients should gracefully fall back. It does not introduce any new mandatory infrastructure or single point of failure for icons.
 
-**9.6. Examples (generic)**
+**9.6. Icon Examples**
 
 **9.6.1. ITSM incident (origin-hosted icon)**
 
 Example HTML:
+```
 <a href="[https://itsm.example.com/incident/INC123456](https://itsm.example.com/incident/INC123456)"
    data-smartlink='{
      "version": "0.1",
@@ -399,10 +395,11 @@ Example HTML:
    }'>
   INC123456
 </a>: Database outage in region A
-
+```
 **9.6.2. Database portal entry (central icon catalog)**
 
 Example HTML:
+```
 <a href="[https://dbportal.example.com/databases/db-00042](https://dbportal.example.com/databases/db-00042)"
    data-smartlink='{
      "version": "0.1",
@@ -417,8 +414,8 @@ Example HTML:
    }'>
   db-00042
 </a>: Customer reporting database
-
-Clients MAY ignore icon\_url and simply use a local icon for "dbportal:database" if one exists.
+```
+Clients MAY ignore `icon\_url` and simply use a local icon for "dbportal:database" if one exists.
 
 * * *
 
@@ -462,4 +459,4 @@ An implementation is:
 -   **Smart Link Level 2 conformant** if:
 
 -   It is Level 1 conformant.
--   It exposes a /.well-known/smartlink endpoint that returns valid JSON (7.1, 7.2).
+-   It exposes a `/.well-known/smartlink` endpoint that returns valid JSON (7.1, 7.2).
