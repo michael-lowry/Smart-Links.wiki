@@ -2,7 +2,7 @@
 
 v0.1 (Draft)
 
-**1\. Overview**
+# 1\. Overview
 
 This document defines Structured Link Metadata (SLM) v0.1, an application profile for enhancing ordinary hyperlinks with human-friendly text and optional structured metadata, while remaining fully backward-compatible with plain text, Markdown, and HTML. Informally, SLM describes what we refer to as Smart Links.
 
@@ -29,7 +29,7 @@ Implementers can stop at Level 0 and still be “SLM conformant.”
 
 * * *
 
-**2\. Goals**
+# 2\. Goals
 
 -   **Simple to adopt**: A team can reach Level 0 in one sprint.
 -   **Backward compatible**: All Smart Links are valid, normal links in plain text, Markdown, and HTML.
@@ -39,7 +39,7 @@ Implementers can stop at Level 0 and still be “SLM conformant.”
 
 * * *
 
-**3\. Non-goals**
+# 3\. Non-goals
 
 Smart Links v0.1 does **not** define:
 
@@ -49,7 +49,7 @@ Smart Links v0.1 does **not** define:
 
 * * *
 
-**4\. Terminology**
+# 4\. Terminology
 
 -   **Resource**: The thing being linked (e.g., “Task 2676014”, “INC12345678”, “Q3 Release Notes”).
 -   **Anchor text**: The visible text inside the <a> tag or Markdown \[...\].
@@ -74,7 +74,6 @@ Level 0 defines the **anchor text rules** and **optional context text** for SLM.
 3.  Anchors _should_ be meaningful out of context, for example when read in a screen-reader “list of links”.
 4.  Anchors _should_ be reasonably concise (aim for ≤ ~70 characters), with longer detail moved into surrounding context text.
     
-
 Recommended patterns:
 
 - Numbered resource:  
@@ -109,10 +108,7 @@ Any implementation that follows these anchor and context rules is **SLM Level 0 
 # SLM Level 1 — Copy-aware links
 
 Level 1 adds a standard **“Copy Smart Link”** behavior so links can be pasted consistently into email, chat, and documentation.
-
 Level 1 still requires no network calls or new endpoints.
-
-  
 
 ## Copy formats (required for Level 1)
 
@@ -134,11 +130,11 @@ is **SLM Level 1 conformant**.
 
 * * *
 
-**6\. Smart Links Level 2 — Structured (capsule, no network required)**
+# 6\. Smart Links Level 2 — Structured (capsule, no network required)
 
 Level 2 adds an **embedded metadata capsule** to HTML links. This capsule allows clients (chat, docs, editors) to render richer chips/cards **without any network calls**.
 
-**6.1. Capsule attribute**
+## 6.1. Capsule attribute
 When copying as HTML, the link MAY include a data-smartlink attribute containing a small JSON document:
 ```
 <a href="[https://example.com/workitems/2676014](https://example.com/workitems/2676014)"
@@ -155,7 +151,7 @@ When copying as HTML, the link MAY include a data-smartlink attribute containing
 </a>: Create pipeline to fetch Helm chart and add it to git
 ```
 
-**6.2. Capsule schema (v0.1)**
+## 6.2. Capsule schema (v0.1)
 All fields are **optional except type and one of (key, id, url)**. Consumers MUST ignore unknown fields.
 - `version` (string): Smart Link capsule version, e.g. "0.1".
 - `type` (string): Resource type, e.g. "task", "incident", "document".
@@ -167,7 +163,7 @@ All fields are **optional except type and one of (key, id, url)**. Consumers MUS
 - `updated\_at` (string, ISO-8601): Last updated timestamp.
 - Additional fields MAY be included by implementations.
 
-**6.3. Consumer behavior**
+## 6.3. Consumer behavior
 Clients that understand Smart Links _may_:
 1. Parse data-smartlink JSON.
 2. Render a compact chip/card using fields like `type`, `key`, `title`, `status`.
@@ -180,7 +176,7 @@ Clients _must not_ break basic link behavior; they MUST still respect the href.
 
 * * *
 
-**7\. Smart Links Level 3 — Federated previews**
+# 7\. Smart Links Level 3 — Federated previews
 
 Level 3 defines a simple way to fetch **fresh** metadata about a resource, building on oEmbed-style patterns. This is useful for hovercards, dynamic statuses, and cross-app previews.
 
@@ -198,7 +194,7 @@ This also makes Smart Links easier to promote beyond our own environment: if oth
 
 At the same time, deployments are free to expose an **equivalent app-specific endpoint** (for example, `/api/smartlink/preview`) and either proxy or alias it to `/.well-known/smartlink` internally—so we get the benefits of a clean, standard-ish URI without constraining individual teams’ internal API layouts.
 
-**7.1. Preview endpoint (recommended for Level 2)**
+## 7.1. Preview endpoint (recommended for Level 2)
 
 An origin MAY expose a preview endpoint, for example:
 `GET /.well-known/smartlink?url=<encoded-url>`
@@ -231,7 +227,7 @@ Required:
 
 Other fields are optional and _may_ be ignored by clients.
 
-**7.3. Client resolution order (example)**
+## 7.3. Client resolution order (example)
 
 A Smart Link-aware client MAY:
 1. Use **Level 1 capsule** if present.
@@ -240,7 +236,7 @@ A Smart Link-aware client MAY:
     - Open Graph tags, if it fetches the page.
     - The anchor text + href only.
 
-**7.4. Open Graph as a generic fallback (optional)**
+## 7.4. Open Graph as a generic fallback (optional)
 
 For generic unfurlers (chat, social tools), the origin MAY also include Open Graph tags:
 ```
@@ -254,7 +250,7 @@ This is not required for Smart Links conformance, but strongly recommended as a 
 
 * * *
 
-**8\. Semantics & IDs (semantic vs. opaque)**
+# 8\. Semantics & IDs (semantic vs. opaque)
 
 Smart Links v0.1 is neutral on URL shape, but recommends:
 - **Preferred**: Semantic URLs when feasible  
@@ -268,9 +264,9 @@ Capsules and preview endpoints SHOULD provide **both**:
 
 * * *
 
-**9\. Icon semantics and fetching (optional)**
+# 9\. Icon semantics and fetching (optional)
 
-**9.1. Goals**
+## 9.1. Goals
 
 Smart Link icons are optional, purely cosmetic decorations. The Smart Links spec defines how icon metadata is described and discovered, but does not mandate where icons are hosted or that they exist at all.
 
@@ -279,7 +275,7 @@ Smart Link icons are optional, purely cosmetic decorations. The Smart Links spec
 - The same resource\_type name MAY mean different things in different systems; icons must therefore be namespaced by system.
 - Implementations MAY host icons per system, in a shared catalog, or bundle them directly in clients.
 
-**9.2. Namespacing: `system` + `resource\_type` → `icon\_key`**
+## 9.2. Namespacing: `system` + `resource\_type` → `icon\_key`
 
 To avoid collisions (e.g. “service” in different systems), every Smart Link that wants an icon SHOULD carry enough information to uniquely identify its icon:
 - system (string): a stable identifier for the origin system  
@@ -307,11 +303,11 @@ Hierarchical identifiers allow organizations to:
 
 Clients MUST treat `system` as an **opaque identifier** (i.e., not parse or interpret its internal structure) except for string equality. Any hierarchical semantics are for administrators and documentation, not for protocol behavior.
 
-**9.3. Icon fields in Smart Link data**
+## 9.3. Icon fields in Smart Link data
 
 Icon metadata is carried using optional fields in both Level 1 capsules and Level 2 preview responses.
 
-**9.3.1. Level 1 capsule (data-smartlink)**
+### 9.3.1. Level 1 capsule (data-smartlink)
 
 A Smart Link capsule MAY include:
 
@@ -339,7 +335,7 @@ Example capsule (in data-smartlink):
 
 If `icon\_key` is omitted but system and type are present, clients MAY construct an icon key as `system` + ":" + `type`.
 
-**9.3.2. Level 2 preview response (`/.well-known/smartlink`)**
+### 9.3.2. Level 2 preview response (`/.well-known/smartlink`)
 
 The preview endpoint _may_ return the same fields:
 ```
@@ -362,7 +358,7 @@ The preview endpoint _may_ return the same fields:
 
 All icon fields are optional; clients MUST ignore unknown fields.
 
-**9.4. Client icon resolution order**
+## 9.4. Client icon resolution order
 
 Clients that wish to show icons SHOULD follow this best-effort resolution order:
 
@@ -379,7 +375,7 @@ Clients that wish to show icons SHOULD follow this best-effort resolution order:
 
 Requirement: Icon lookup _must not_ prevent the link from being displayed or activated. Links must always render with visible anchor text and a working href regardless of icon availability.
 
-**9.5. Icon source flexibility**
+## 9.5. Icon source flexibility
 
 The Smart Links v0.1 spec is neutral about where icons are hosted:
 - Icons MAY be bundled directly into clients (design-system assets).
@@ -393,9 +389,9 @@ Implementations are free to mix these approaches. For example:
 
 The spec only standardizes how icon metadata is described (`system`, `type`, `icon\_key`, `icon\_url`) and how clients should gracefully fall back. It does not introduce any new mandatory infrastructure or single point of failure for icons.
 
-**9.6. Icon Examples**
+## 9.6. Icon Examples
 
-**9.6.1. ITSM incident (origin-hosted icon)**
+### 9.6.1. ITSM incident (origin-hosted icon)
 
 Example HTML:
 ```
@@ -414,7 +410,7 @@ Example HTML:
   INC123456
 </a>: Database outage in region A
 ```
-**9.6.2. Database portal entry (central icon catalog)**
+### 9.6.2. Database portal entry (central icon catalog)
 
 Example HTML:
 ```
@@ -437,7 +433,7 @@ Clients _may_ ignore `icon\_url` and simply use a local icon for "dbportal:datab
 
 * * *
 
-**10\. Accessibility considerations**
+# 10\. Accessibility considerations
 
 Implementations _should_:
 - Follow the **anchor text rules** (Section 5.1) to ensure link purpose is clear.
@@ -447,7 +443,7 @@ Implementations _should_:
 
 * * *
 
-**11\. Versioning & extensibility**
+# 11\. Versioning & extensibility
 - The `version` field in capsules and preview endpoints refers to the **Smart Link spec version**, not the resource version.
 - Implementations _must_ ignore unknown fields in JSON capsules and preview responses.
 - Future versions _may_:
@@ -457,7 +453,7 @@ Implementations _should_:
 
 * * *
 
-**12\. Conformance summary**
+# 12\. Conformance summary
 
 An implementation is:
 
