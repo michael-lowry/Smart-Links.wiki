@@ -67,14 +67,12 @@ Level 0 defines **anchor text rules** and **copy formats**. It requires no netwo
 
 **Recommended patterns**:
 
-- **Numbered resource**:
-    `{TYPE} {NUMBER} — {Short title}`
+- **Numbered resource**: `{TYPE} {NUMBER} — {Short title}`
 
     Examples:  
     Task 2676014 — Create pipeline to fetch Helm chart  
     INC12345678 — DB failover error
-- **Unnumbered resource**:  
-    `{Short title}`
+- **Unnumbered resource**: `{Short title}`
 
     Example: Q3 2026 Release Notes
 
