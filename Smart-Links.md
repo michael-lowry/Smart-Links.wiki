@@ -4,6 +4,8 @@ v0.1 (Draft)
 
 **1\. Overview**
 
+This document defines **Structured Link Metadata (SLM)** v0.1, an application profile for enhancing ordinary hyperlinks with **human-friendly text** and **optional structured metadata**, while remaining fully backward-compatible with plain text, Markdown, and HTML. Informally, SLM describes what we refer to as ***Smart Links***.
+
 **Smart Links** are a simple, backwards-compatible way to represent references to resources (e.g., work items, incidents, documents) that:
 
 -   Look good and are readable in **plain text**, **Markdown**, and **HTML**.
