@@ -58,26 +58,22 @@ Level 0 defines **anchor text rules** and **copy formats**. It requires no netwo
 **5.1. Anchor text rules (required)**
 
 1.  **Anchors MUST be nouns or noun phrases** that clearly name the target resource.
-
--   Example: Task 2676014 — Create pipeline to fetch Helm chart
-
-3.  **Anchors MUST NOT be**:
-
--   “click here”, “here”, “this”, “more”
--   Bare URLs (e.g., [https://example.com/…](https://example.com/…))
-
-5.  Anchors SHOULD be **meaningful out of context**, e.g. in a “list of links”.
-6.  Anchors SHOULD be **reasonably concise** (aim for ≤ ~70 characters).
+      -   Example: Task 2676014 — Create pipeline to fetch Helm chart
+2.  **Anchors MUST NOT be**:
+      -   “click here”, “here”, “this”, “more”
+    -   Bare URLs (e.g., [https://example.com/…](https://example.com/…))
+3.  Anchors SHOULD be **meaningful out of context**, e.g. in a “list of links”.
+4.  Anchors SHOULD be **reasonably concise** (aim for ≤ ~70 characters).
 
 **Recommended patterns**:
 
 -   **Numbered resource**:  
-    {TYPE} {NUMBER} — {Short title}  
+    `{TYPE} {NUMBER} — {Short title}`
     Examples:  
     Task 2676014 — Create pipeline to fetch Helm chart  
     INC12345678 — DB failover error
 -   **Unnumbered resource**:  
-    {Short title}  
+    `{Short title}  `
     Example: Q3 2026 Release Notes
 
 **5.2. Context text (optional but recommended)**
@@ -96,13 +92,13 @@ In HTML/Markdown, that becomes:
 A “Copy Smart Link” action SHOULD place **all** of the following on the clipboard, when possible:
 
 1.  **Plain text**
-2.  Task 2676014: Create pipeline to fetch Helm chart and add it to git
-3.  **Markdown**
-4.  \[Task 2676014\]([https://example.com/workitems/2676014](https://example.com/workitems/2676014)): Create pipeline to fetch Helm chart and add it to git
-5.  **HTML**
-6.  <a href="[https://example.com/workitems/2676014](https://example.com/workitems/2676014)">
-7.    Task 2676014
-8.  </a>: Create pipeline to fetch Helm chart and add it to git
+`Task 2676014: Create pipeline to fetch Helm chart and add it to git`
+2.  **Markdown**
+`\[Task 2676014\]([https://example.com/workitems/2676014](https://example.com/workitems/2676014)): Create pipeline to fetch Helm chart and add it to git`
+3.  **HTML**
+`<a href="[https://example.com/workitems/2676014](https://example.com/workitems/2676014)">
+Task 2676014
+</a>: Create pipeline to fetch Helm chart and add it to git`
 
 Consumers that understand Markdown or HTML will use those; others fall back to plain text.
 
@@ -113,9 +109,7 @@ Consumers that understand Markdown or HTML will use those; others fall back to p
 Level 1 adds an **embedded metadata capsule** to HTML links. This capsule allows clients (chat, docs, editors) to render richer chips/cards **without any network calls**.
 
 **6.1. Capsule attribute**
-
 When copying as HTML, the link MAY include a data-smartlink attribute containing a small JSON document:
-
 ```
 <a href="[https://example.com/workitems/2676014](https://example.com/workitems/2676014)"
    data-smartlink='{
@@ -132,30 +126,25 @@ When copying as HTML, the link MAY include a data-smartlink attribute containing
 ```
 
 **6.2. Capsule schema (v0.1)**
-
 All fields are **optional except type and one of (key, id, url)**. Consumers MUST ignore unknown fields.
-
--   version (string): Smart Link capsule version, e.g. "0.1".
--   type (string): Resource type, e.g. "task", "incident", "document".
--   key (string): Human-readable identifier, e.g. "2676014", "INC12345678".
--   id (string): Immutable ID, if different (e.g., a GUID or sys\_id).
--   title (string): Human-readable title or name.
--   status (string): Status in plain language, e.g. "Active", "Closed".
--   url (string): Canonical URL to the resource (SHOULD match href).
--   updated\_at (string, ISO-8601): Last updated timestamp.
+-   `version` (string): Smart Link capsule version, e.g. "0.1".
+-   `type` (string): Resource type, e.g. "task", "incident", "document".
+-   `key` (string): Human-readable identifier, e.g. "2676014", "INC12345678".
+-   `id` (string): Immutable ID, if different (e.g., a GUID or sys\_id).
+-   `title` (string): Human-readable title or name.
+-   `status` (string): Status in plain language, e.g. "Active", "Closed".
+-   `url` (string): Canonical URL to the resource (SHOULD match href).
+-   `updated\_at` (string, ISO-8601): Last updated timestamp.
 -   Additional fields MAY be included by implementations.
 
 **6.3. Consumer behavior**
-
 Clients that understand Smart Links MAY:
-
 1.  Parse data-smartlink JSON.
-2.  Render a compact chip/card using fields like type, key, title, status.
+2.  Render a compact chip/card using fields like `type`, `key`, `title`, `status`.
 3.  Fall back to the <a> tag’s visible text and href if:
-
--   The attribute is absent.
--   JSON parsing fails.
--   Fields are missing.
+    -   The attribute is absent.
+    -   JSON parsing fails.
+    -   Fields are missing.
 
 Clients MUST NOT break basic link behavior; they MUST still respect the href.
 
@@ -172,9 +161,8 @@ The /.well-known/ prefix is **not arbitrary**; it comes from \[RFC 5785\], “De
 By placing the Smart Link preview endpoint at:
 `/.well-known/smartlink`
 we’re signalling that this is:
-
--   A **standardized, discoverable** entry point for Smart Link metadata on a given origin.
--   Intended for **cross-application use**, not just a one-off app-specific API.
+- A **standardized, discoverable** entry point for Smart Link metadata on a given origin.
+- Intended for **cross-application use**, not just a one-off app-specific API.
 
 This also makes Smart Links easier to promote beyond our own environment: if other organizations or vendors adopt the same pattern, clients can look for Smart Link metadata in a consistent location on any domain, just like they do today for OpenID Connect or other well-known protocols.
 
@@ -206,32 +194,31 @@ The endpoint SHOULD return JSON with:
 ```
 
 Required:
-
--   version (string)
--   type (string) — SHOULD be "rich" for Smart Links
--   resource\_type (string)
--   One of (key, id, url)
+- `version` (string)
+- `type` (string) — SHOULD be "rich" for Smart Links
+- `resource\_type` (string)
+- One of (`key`, `id`, `url`)
 
 Other fields are optional and MAY be ignored by clients.
 
 **7.3. Client resolution order (example)**
 
 A Smart Link-aware client MAY:
-
 1.  Use **Level 1 capsule** if present.
 2.  If fresh data is needed, call the origin’s `/.well-known/smartlink`.
 3.  If that fails, fall back to:
-
--   Open Graph tags, if it fetches the page.
--   The anchor text + href only.
+    - Open Graph tags, if it fetches the page.
+    - The anchor text + href only.
 
 **7.4. Open Graph as a generic fallback (optional)**
 
 For generic unfurlers (chat, social tools), the origin MAY also include Open Graph tags:
+```
 <meta property="og:title" content="Task 2676014 — Create pipeline to fetch Helm chart and add it to git">
 <meta property="og:url" content="[https://example.com/workitems/2676014](https://example.com/workitems/2676014)">
 <meta property="og:type" content="article">
 <meta property="og:description" content="Work item in project Foo">
+```
 
 This is not required for Smart Links conformance, but strongly recommended as a compatibility feature.
 
@@ -240,16 +227,14 @@ This is not required for Smart Links conformance, but strongly recommended as a 
 **8\. Semantics & IDs (semantic vs. opaque)**
 
 Smart Links v0.1 is neutral on URL shape, but recommends:
-
--   **Preferred**: Semantic URLs when feasible  
-    Example: [https://example.com/tasks/2676014-create-pipeline-to-fetch-helm-chart](https://example.com/tasks/2676014-create-pipeline-to-fetch-helm-chart)
--   **Always accepted**: Opaque IDs (e.g., GUIDs, sys\_id)  
-    Example: [https://example.com/tasks/0a1b2c3d4e5f67890123456789abcdef](https://example.com/tasks/0a1b2c3d4e5f67890123456789abcdef)
+- **Preferred**: Semantic URLs when feasible  
+  Example: [https://example.com/tasks/2676014-create-pipeline-to-fetch-helm-chart](https://example.com/tasks/2676014-create-pipeline-to-fetch-helm-chart)
+- **Always accepted**: Opaque IDs (e.g., GUIDs, sys\_id)  
+  Example: [https://example.com/tasks/0a1b2c3d4e5f67890123456789abcdef](https://example.com/tasks/0a1b2c3d4e5f67890123456789abcdef)
 
 Capsules and preview endpoints SHOULD provide **both**:
-
--   A human-readable key (like 2676014 or INC12345678).
--   A stable id (if different) for durability.
+- A human-readable key (like 2676014 or INC12345678).
+- A stable id (if different) for durability.
 
 * * *
 
@@ -259,10 +244,10 @@ Capsules and preview endpoints SHOULD provide **both**:
 
 Smart Link icons are optional, purely cosmetic decorations. The Smart Links spec defines how icon metadata is described and discovered, but does not mandate where icons are hosted or that they exist at all.
 
--   Smart Links MUST remain fully usable (readable anchor + working link) if icons cannot be loaded.
--   Icons MUST NOT block link rendering or interaction.
--   The same resource\_type name MAY mean different things in different systems; icons must therefore be namespaced by system.
--   Implementations MAY host icons per system, in a shared catalog, or bundle them directly in clients.
+- Smart Links MUST remain fully usable (readable anchor + working link) if icons cannot be loaded.
+- Icons MUST NOT block link rendering or interaction.
+- The same resource\_type name MAY mean different things in different systems; icons must therefore be namespaced by system.
+- Implementations MAY host icons per system, in a shared catalog, or bundle them directly in clients.
 
 **9.2. Namespacing: `system` + `resource\_type` → `icon\_key`**
 
@@ -281,6 +266,18 @@ e.g. "itsm:incident", "dbportal:database", "netsec:service"
 
 Rule: Consumers MUST treat system + resource\_type (or an explicit icon\_key) as the basis for icon choice. The resource\_type alone is not guaranteed to be unique.
 
+**Hierarchical system identifiers.**  
+The `system` identifier MAY be **hierarchical**, using dot-separated segments to distinguish families or instances of systems. For example:
+- `itsm` – generic ITSM platform
+- `itsm.servicenow` – ITSM on ServiceNow
+- `itsm.servicenow.esm` – the ESM instance on ServiceNow
+
+Hierarchical identifiers allow organizations to:
+- reuse the same `resource_type` (e.g. `incident`, `task`, `service`) across different platforms or instances, and
+- keep icon and behavior mappings unambiguous at the appropriate level of granularity.   
+
+Clients MUST treat `system` as an **opaque identifier** (i.e., not parse or interpret its internal structure) except for string equality. Any hierarchical semantics are for administrators and documentation, not for protocol behavior.
+
 **9.3. Icon fields in Smart Link data**
 
 Icon metadata is carried using optional fields in both Level 1 capsules and Level 2 preview responses.
@@ -289,10 +286,10 @@ Icon metadata is carried using optional fields in both Level 1 capsules and Leve
 
 A Smart Link capsule MAY include:
 
--   `system` (string) – origin system identifier.
--   `type` (string) – resource type (already present in v0.1).
--   `icon\_key` (string, optional) – explicit icon key.
--   `icon\_url` (string, optional) – URL of an icon asset (SVG/PNG/etc.).
+- `system` (string) – origin system identifier.
+- `type` (string) – resource type (already present in v0.1).
+- `icon\_key` (string, optional) – explicit icon key.
+- `icon\_url` (string, optional) – URL of an icon asset (SVG/PNG/etc.).
 
 Example capsule (in data-smartlink):
 ```
