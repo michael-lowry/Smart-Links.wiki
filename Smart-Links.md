@@ -65,7 +65,7 @@ Level 0 defines the **anchor text rules** and **optional context text** for SLM.
 
 ## 5.1 Anchor text rules (required for Level 0)
 
-1.  Anchors MUST be nouns or noun phrases that clearly name the target resource.  
+1.  Anchors _must_ be nouns or noun phrases that clearly name the target resource.  
     Example:  
     `Task 2676014 — Create pipeline to fetch Helm chart`  
 2.  Anchors _must not_ be:
@@ -92,7 +92,7 @@ Recommended patterns:
 
 ## 5.2 Context text (optional but recommended)
 
-Context text MAY appear outside the anchor to add detail, keeping the anchor itself short and focused on naming the resource.
+Context text _may_ appear outside the anchor to add detail, keeping the anchor itself short and focused on naming the resource.
 
 Example:
 ```
@@ -154,16 +154,16 @@ When copying as HTML, the link MAY include a data-smartlink attribute containing
 ```
 
 ## 7.2. Capsule schema (v0.1)
-All fields are **optional except type and one of (key, id, url)**. Consumers MUST ignore unknown fields.
+All fields are **optional except type and one of (key, id, url)**. Consumers _must_ ignore unknown fields.
 - `version` (string): Smart Link capsule version, e.g. "0.1".
 - `type` (string): Resource type, e.g. "task", "incident", "document".
 - `key` (string): Human-readable identifier, e.g. "2676014", "INC12345678".
 - `id` (string): Immutable ID, if different (e.g., a GUID or sys\_id).
 - `title` (string): Human-readable title or name.
 - `status` (string): Status in plain language, e.g. "Active", "Closed".
-- `url` (string): Canonical URL to the resource (SHOULD match href).
+- `url` (string): Canonical URL to the resource (_should_ match href).
 - `updated\_at` (string, ISO-8601): Last updated timestamp.
-- Additional fields MAY be included by implementations.
+- Additional fields _may_ be included by implementations.
 
 ## 7.3. Consumer behavior
 Clients that understand Smart Links _may_:
@@ -198,7 +198,7 @@ At the same time, deployments are free to expose an **equivalent app-specific en
 
 ## 8.1. Preview endpoint (recommended)
 
-An origin MAY expose a preview endpoint, for example:
+An origin _may_ expose a preview endpoint, for example:
 `GET /.well-known/smartlink?url=<encoded-url>`
 Or:
 `GET /.well-known/smartlink?id=<id>&type=<type>`
@@ -274,7 +274,7 @@ Smart Link icons are optional, purely cosmetic decorations. The Smart Links spec
 
 - Smart Links _must_ remain fully usable (readable anchor + working link) if icons cannot be loaded.
 - Icons _must not_ block link rendering or interaction.
-- The same resource\_type name MAY mean different things in different systems; icons must therefore be namespaced by system.
+- The same resource\_type name _may_ mean different things in different systems; icons must therefore be namespaced by system.
 - Implementations MAY host icons per system, in a shared catalog, or bundle them directly in clients.
 
 ## 10.2. Namespacing: `system` + `resource\_type` → `icon\_key`
@@ -294,7 +294,7 @@ e.g. "itsm:incident", "dbportal:database", "netsec:service"
 Rule: Consumers _must_ treat system + resource\_type (or an explicit icon\_key) as the basis for icon choice. The resource\_type alone is not guaranteed to be unique.
 
 **Hierarchical system identifiers.**  
-The `system` identifier MAY be **hierarchical**, using dot-separated segments to distinguish families or instances of systems. For example:
+The `system` identifier _may_ be **hierarchical**, using dot-separated segments to distinguish families or instances of systems. For example:
 - `itsm` – generic ITSM platform
 - `itsm.servicenow` – ITSM on ServiceNow
 - `itsm.servicenow.esm` – the ESM instance on ServiceNow
@@ -303,7 +303,7 @@ Hierarchical identifiers allow organizations to:
 - reuse the same `resource_type` (e.g. `incident`, `task`, `service`) across different platforms or instances, and
 - keep icon and behavior mappings unambiguous at the appropriate level of granularity.   
 
-Clients MUST treat `system` as an **opaque identifier** (i.e., not parse or interpret its internal structure) except for string equality. Any hierarchical semantics are for administrators and documentation, not for protocol behavior.
+Clients _must_ treat `system` as an **opaque identifier** (i.e., not parse or interpret its internal structure) except for string equality. Any hierarchical semantics are for administrators and documentation, not for protocol behavior.
 
 ## 10.3. Icon fields in Smart Link data
 
@@ -311,7 +311,7 @@ Icon metadata is carried using optional fields in both Level 1 capsules and Leve
 
 ### 10.3.1. Level 1 capsule (data-smartlink)
 
-A Smart Link capsule MAY include:
+A Smart Link capsule _may_ include:
 
 - `system` (string) – origin system identifier.
 - `type` (string) – resource type (already present in v0.1).
@@ -335,7 +335,7 @@ Example capsule (in data-smartlink):
 }
 ```
 
-If `icon\_key` is omitted but system and type are present, clients MAY construct an icon key as `system` + ":" + `type`.
+If `icon\_key` is omitted but system and type are present, clients _may_ construct an icon key as `system` + ":" + `type`.
 
 ### 10.3.2. Level 2 preview response (`/.well-known/smartlink`)
 
@@ -358,11 +358,11 @@ The preview endpoint _may_ return the same fields:
 }
 ```
 
-All icon fields are optional; clients MUST ignore unknown fields.
+All icon fields are optional; clients _must_ ignore unknown fields.
 
 ## 10.4. Client icon resolution order
 
-Clients that wish to show icons SHOULD follow this best-effort resolution order:
+Clients that wish to show icons _should_ follow this best-effort resolution order:
 
 1.  Local/client mapping (preferred)
 - Use a local map from `icon\_key` (or `system` + `type`) to a built-in icon, for example:
@@ -380,9 +380,9 @@ Requirement: Icon lookup _must not_ prevent the link from being displayed or act
 ## 10.5. Icon source flexibility
 
 The Smart Links v0.1 spec is neutral about where icons are hosted:
-- Icons MAY be bundled directly into clients (design-system assets).
-- Icons MAY be served by each origin system (for example: [https://app.example.com/icons/{type}.svg](https://app.example.com/icons/%7btype%7d.svg)).
-- Icons MAY be served by a central icon catalog (for example: [https://icons.example.net/smartlink/{system}/{type}.svg](https://icons.example.net/smartlink/%7bsystem%7d/%7btype%7d.svg)).
+- Icons _may_ be bundled directly into clients (design-system assets).
+- Icons _may_ be served by each origin system (for example: [https://app.example.com/icons/{type}.svg](https://app.example.com/icons/%7btype%7d.svg)).
+- Icons _may_ be served by a central icon catalog (for example: [https://icons.example.net/smartlink/{system}/{type}.svg](https://icons.example.net/smartlink/%7bsystem%7d/%7btype%7d.svg)).
 
 Implementations are free to mix these approaches. For example:
 
