@@ -4,22 +4,28 @@ v0.1 (Draft)
 
 **1\. Overview**
 
-This document defines **Structured Link Metadata (SLM)** v0.1, an application profile for enhancing ordinary hyperlinks with **human-friendly text** and **optional structured metadata**, while remaining fully backward-compatible with plain text, Markdown, and HTML. Informally, SLM describes what we refer to as ***Smart Links***.
+This document defines Structured Link Metadata (SLM) v0.1, an application profile for enhancing ordinary hyperlinks with human-friendly text and optional structured metadata, while remaining fully backward-compatible with plain text, Markdown, and HTML. Informally, SLM describes what we refer to as Smart Links.
 
-**Smart Links** are a simple, backwards-compatible way to represent references to resources (e.g., work items, incidents, documents) that:
+Smart Links are a simple, backwards-compatible way to represent references to resources (e.g., work items, incidents, documents) that:
+* Look good and are readable in plain text, Markdown, and HTML.
+* Are accessible (good anchor text, screen-reader-friendly).
+* Can be upgraded to rich previews, chips, or cards without breaking basic links.
+* Build on existing, widely adopted standards (Markdown, HTML, Open Graph, oEmbed-style JSON).
 
--   Look good and are readable in **plain text**, **Markdown**, and **HTML**.
--   Are **accessible** (good anchor text, screen-reader-friendly).
--   Can be **upgraded** to rich previews, chips, or cards **without breaking basic links**.
--   Build on **existing, widely adopted standards** (Markdown, HTML, Open Graph, oEmbed-style JSON).
+SLM defines four incremental levels of support:
+* **Level 0 — Semantic anchors**
+    Links use nouns or noun phrases as anchor text, clearly naming the target resource, with optional context text outside the link. This level can be adopted purely as a writing and design convention.
 
-This spec defines **three levels** of support:
+* **Level 1 — Copy-aware links**
+    Builds on Level 0. A “Copy Smart Link” action produces useful representations of the link in plain text, Markdown, and HTML, so links can be pasted consistently into email, chat, and documentation.
 
--   **Level 0 — Basic**: Copy behavior & anchor text rules only.
--   **Level 1 — Structured**: Optional embedded metadata capsule (no network calls required).
--   **Level 2 — Federated**: Optional preview endpoint and Open Graph for rich unfurls.
+* **Level 2 — Embedded capsules**
+    Builds on Level 1. The HTML version of a link includes an embedded metadata capsule (for example, a small JSON blob) describing the target resource. Compatible clients can render richer chips/cards without any network calls; other clients simply render the anchor and context text.
 
-Implementers can stop at Level 0 and still be “Smart Link conformant.”
+* **Level 3 — Federated previews**
+    Builds on Level 2. The origin system exposes a simple JSON preview endpoint (for example, /.well-known/smartlink), allowing clients to request fresh resource metadata for hovercards and dynamic previews in a federated, origin-first way.
+
+Implementers can stop at Level 0 and still be “SLM conformant.”
 
 * * *
 
@@ -53,62 +59,84 @@ Smart Links v0.1 does **not** define:
 
 * * *
 
-**5\. Smart Links Level 0 — Basic**
+# SLM Level 0 — Semantic anchors
 
-Level 0 defines **anchor text rules** and **copy formats**. It requires no network calls or new endpoints.
+Level 0 defines the **anchor text rules** and **optional context text** for SLM. It requires no changes to copy behavior, no network calls, and no new endpoints. This level can be adopted purely as a writing and design convention.
 
-**5.1. Anchor text rules (required)**
+## Anchor text rules (required for Level 0)
 
-1.  **Anchors _must_ be nouns or noun phrases** that clearly name the target resource.
-      -   Example: Task 2676014 — Create pipeline to fetch Helm chart
-2.  **Anchors _must not_ be**:
-      -   “click here”, “here”, “this”, “more”
-    -   Bare URLs (e.g., [https://example.com/…](https://example.com/…))
-3.  Anchors _should_ be **meaningful out of context**, e.g. in a “list of links”.
-4.  Anchors _should_ be **reasonably concise** (aim for ≤ ~70 characters).
+1.  Anchors MUST be nouns or noun phrases that clearly name the target resource.  
+    Example:  
+    `Task 2676014 — Create pipeline to fetch Helm chart`  
+2.  Anchors _must not_ be:
+    - “click here”, “here”, “this”, “more”
+    - Bare URLs (for example: [https://example.com/…](https://example.com/%E2%80%A6))        
+3.  Anchors _should_ be meaningful out of context, for example when read in a screen-reader “list of links”.
+4.  Anchors _should_ be reasonably concise (aim for ≤ ~70 characters), with longer detail moved into surrounding context text.
+    
 
-**Recommended patterns**:
+Recommended patterns:
 
-- **Numbered resource**: `{TYPE} {NUMBER} — {Short title}`
-
+- Numbered resource:  
+    `{TYPE} {NUMBER} — {Short title}`
+    
     Examples:  
     Task 2676014 — Create pipeline to fetch Helm chart  
     INC12345678 — DB failover error
-- **Unnumbered resource**: `{Short title}`
+    
+- Unnumbered resource:  
+    `{Short title}`
+    
+    Example:  
+    Q3 2026 Release Notes
+    
 
-    Example: Q3 2026 Release Notes
+## Context text (optional but recommended)
 
-**5.2. Context text (optional but recommended)**
+Context text MAY appear outside the anchor to add detail, keeping the anchor itself short and focused on naming the resource.
 
-Context text _may_ appear **outside** the anchor to add detail:
-
-Task 2676014: Create pipeline to fetch Helm chart and add it to git
-^ anchor      ^ context
-
+Example:
+    Task 2676014: Create pipeline to fetch Helm chart and add it to git
+    ^ anchor       ^ context
+    
 In HTML/Markdown, that becomes:
-
-\[Task 2676014\]([https://example.com/workitems/2676014](https://example.com/workitems/2676014)): Create pipeline to fetch Helm chart and add it to git
-
-**5.3. Copy formats (required for Level 0)**
-
-A “Copy Smart Link” action SHOULD place **all** of the following on the clipboard, when possible:
-
-1.  **Plain text**
-`Task 2676014: Create pipeline to fetch Helm chart and add it to git`
-2.  **Markdown**
-`\[Task 2676014\]([https://example.com/workitems/2676014](https://example.com/workitems/2676014)): Create pipeline to fetch Helm chart and add it to git`
-3.  **HTML**
-`<a href="[https://example.com/workitems/2676014](https://example.com/workitems/2676014)">
-Task 2676014
-</a>: Create pipeline to fetch Helm chart and add it to git`
-
-Consumers that understand Markdown or HTML will use those; others fall back to plain text.
+    [Task 2676014](https://example.com/workitems/2676014): Create pipeline to fetch Helm chart and add it to git
+    
+Any implementation that follows these anchor and context rules is **SLM Level 0 conformant**.
 
 * * *
 
-**6\. Smart Links Level 1 — Structured (capsule, no network required)**
+# SLM Level 1 — Copy-aware links
 
-Level 1 adds an **embedded metadata capsule** to HTML links. This capsule allows clients (chat, docs, editors) to render richer chips/cards **without any network calls**.
+Level 1 adds a standard **“Copy Smart Link”** behavior so links can be pasted consistently into email, chat, and documentation.
+
+Level 1 still requires no network calls or new endpoints.
+
+  
+
+## Copy formats (required for Level 1)
+
+A **“Copy Smart Link”** action _should_ place all of the following on the clipboard, when possible. This allows different target applications to choose the format they understand best.
+
+1. Plain text  
+    `Task 2676014: Create pipeline to fetch Helm chart and add it to git`
+2. Markdown  
+    `\[Task 2676014\]([https://example.com/workitems/2676014](https://example.com/workitems/2676014)): Create pipeline to fetch Helm chart and add it to git`
+3. HTML  
+    `<a href="[https://example.com/workitems/2676014](https://example.com/workitems/2676014)"> Task 2676014 </a>: Create pipeline to fetch Helm chart and add it to git`
+
+Consumers that understand Markdown or HTML will use those formats; others fall back to the **plain-text** representation.
+
+Any implementation that:
+- is Level 0 conformant, and
+- implements the multi-flavor “Copy Smart Link” behavior as described above,
+is **SLM Level 1 conformant**.
+
+* * *
+
+**6\. Smart Links Level 2 — Structured (capsule, no network required)**
+
+Level 2 adds an **embedded metadata capsule** to HTML links. This capsule allows clients (chat, docs, editors) to render richer chips/cards **without any network calls**.
 
 **6.1. Capsule attribute**
 When copying as HTML, the link MAY include a data-smartlink attribute containing a small JSON document:
@@ -152,9 +180,9 @@ Clients _must not_ break basic link behavior; they MUST still respect the href.
 
 * * *
 
-**7\. Smart Links Level 2 — Federated previews**
+**7\. Smart Links Level 3 — Federated previews**
 
-Level 2 defines a simple way to fetch **fresh** metadata about a resource, building on oEmbed-style patterns. This is useful for hovercards, dynamic statuses, and cross-app previews.
+Level 3 defines a simple way to fetch **fresh** metadata about a resource, building on oEmbed-style patterns. This is useful for hovercards, dynamic statuses, and cross-app previews.
 
 **Why `/.well-known/smartlink?`**
 
@@ -432,12 +460,15 @@ Implementations _should_:
 **12\. Conformance summary**
 
 An implementation is:
-- **Smart Link Level 0 conformant** if:
-    - It follows anchor text rules (5.1).
-    - Its “Copy Smart Link” provides at least plain text, Markdown, and HTML (5.3).
-- **Smart Link Level 1 conformant** if:
-    - It is Level 0 conformant.
-    - It includes a valid data-smartlink capsule in HTML (6.1, 6.2).
-- **Smart Link Level 2 conformant** if:
-    - It is Level 1 conformant.
-    - It exposes a `/.well-known/smartlink` endpoint that returns valid JSON (7.1, 7.2).
+
+- **SLM Level 0 conformant** if:  
+    – It follows the anchor text and context rules for semantic anchors (links as nouns/noun phrases referring to objects).
+- **SLM Level 1 conformant** if:  
+    – It is Level 0 conformant; and  
+    – Its “Copy Smart Link” behavior provides at least plain text and Markdown representations of the link, and SHOULD provide HTML.
+- **SLM Level 2 conformant** if:  
+    – It is Level 1 conformant; and  
+    – It includes an embedded metadata capsule (for example, a data-smartlink JSON blob) in the HTML for links, describing the target resource.
+- **SLM Level 3 conformant** if:  
+    – It is Level 2 conformant; and  
+    – It exposes an origin-hosted preview endpoint (for example, /.well-known/smartlink) that returns valid JSON describing the resource for use in previews and hovercards.
