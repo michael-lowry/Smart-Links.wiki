@@ -117,7 +117,7 @@ Level 1 still requires no network calls or new endpoints.
 A **“Copy Smart Link”** action _should_ place all of the following on the clipboard, when possible. This allows different target applications to choose the format they understand best.
 
 1. Plain text  
-    `Task 2676014: Create pipeline to fetch Helm chart and add it to git`
+    `Task 2676014: Create pipeline to fetch Helm chart and add it to git -- https://example.com/workitems/2676014`
 2. Markdown  
     `\[Task 2676014\]([https://example.com/workitems/2676014](https://example.com/workitems/2676014)): Create pipeline to fetch Helm chart and add it to git`
 3. HTML  
