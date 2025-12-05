@@ -23,7 +23,7 @@ SLM defines four incremental levels of support:
     Builds on Level 1. The HTML version of a link includes an embedded metadata capsule (for example, a small JSON blob) describing the target resource. Compatible clients can render richer chips/cards without any network calls; other clients simply render the anchor and context text.
 
 * **Level 3 — Federated previews**
-    Builds on Level 2. The origin system exposes a simple JSON preview endpoint (for example, /.well-known/smartlink), allowing clients to request fresh resource metadata for hovercards and dynamic previews in a federated, origin-first way.
+    Builds on Level 2. The origin system exposes a simple JSON preview endpoint (for example, `/.well-known/smartlink`), allowing clients to request fresh resource metadata for hovercards and dynamic previews in a federated, origin-first way.
 
 Implementers can stop at Level 0 and still be “SLM conformant.”
 
@@ -95,11 +95,11 @@ Recommended patterns:
 Context text MAY appear outside the anchor to add detail, keeping the anchor itself short and focused on naming the resource.
 
 Example:
-    Task 2676014: Create pipeline to fetch Helm chart and add it to git
-    ^ anchor       ^ context
+    `Task 2676014: Create pipeline to fetch Helm chart and add it to git`
+    `^ anchor       ^ context`
     
 In HTML/Markdown, that becomes:
-    [Task 2676014](https://example.com/workitems/2676014): Create pipeline to fetch Helm chart and add it to git
+    `[Task 2676014](https://example.com/workitems/2676014): Create pipeline to fetch Helm chart and add it to git`
     
 Any implementation that follows these anchor and context rules is **SLM Level 0 conformant**.
 
