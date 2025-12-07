@@ -137,7 +137,7 @@ is **SLM Level 1 conformant**.
 Level 2 adds an **embedded metadata capsule** to HTML links. This capsule allows clients (chat, docs, editors) to render richer chips/cards **without any network calls**.
 
 ## 7.1. Capsule attribute
-When copying as HTML, the link MAY include a data-smartlink attribute containing a small JSON document:
+When copying as HTML, the link _may_ include a data-smartlink attribute containing a small JSON document:
 ```
 <a href="[https://example.com/workitems/2676014](https://example.com/workitems/2676014)"
    data-smartlink='{
@@ -174,7 +174,7 @@ Clients that understand Smart Links _may_:
     - JSON parsing fails.
     - Fields are missing.
 
-Clients _must not_ break basic link behavior; they MUST still respect the href.
+Clients _must not_ break basic link behavior; they _must_ still respect the href.
 
 * * *
 
@@ -223,7 +223,7 @@ The endpoint _should_ return JSON with:
 
 Required:
 - `version` (string)
-- `type` (string) — SHOULD be "rich" for Smart Links
+- `type` (string) — _should_ be "rich" for Smart Links
 - `resource\_type` (string)
 - One of (`key`, `id`, `url`)
 
@@ -231,7 +231,7 @@ Other fields are optional and _may_ be ignored by clients.
 
 ## 8.3. Client resolution order (example)
 
-A Smart Link-aware client MAY:
+A Smart Link-aware client _may_:
 1. Use **Level 1 capsule** if present.
 2. If fresh data is needed, call the origin’s `/.well-known/smartlink`.
 3. If that fails, fall back to:
@@ -240,7 +240,7 @@ A Smart Link-aware client MAY:
 
 ## 8.4. Open Graph as a generic fallback (optional)
 
-For generic unfurlers (chat, social tools), the origin MAY also include Open Graph tags:
+For generic unfurlers (chat, social tools), the origin _may_ also include Open Graph tags:
 ```
 <meta property="og:title" content="Task 2676014 — Create pipeline to fetch Helm chart and add it to git">
 <meta property="og:url" content="[https://example.com/workitems/2676014](https://example.com/workitems/2676014)">
@@ -260,7 +260,7 @@ Smart Links v0.1 is neutral on URL shape, but recommends:
 - **Always accepted**: Opaque IDs (e.g., GUIDs, sys\_id)  
     Example: [https://example.com/tasks/0a1b2c3d4e5f67890123456789abcdef](https://example.com/tasks/0a1b2c3d4e5f67890123456789abcdef)
 
-Capsules and preview endpoints SHOULD provide **both**:
+Capsules and preview endpoints _should_ provide **both**:
 - A human-readable key (like 2676014 or INC12345678).
 - A stable id (if different) for durability.
 
@@ -275,11 +275,11 @@ Smart Link icons are optional, purely cosmetic decorations. The Smart Links spec
 - Smart Links _must_ remain fully usable (readable anchor + working link) if icons cannot be loaded.
 - Icons _must not_ block link rendering or interaction.
 - The same resource\_type name _may_ mean different things in different systems; icons must therefore be namespaced by system.
-- Implementations MAY host icons per system, in a shared catalog, or bundle them directly in clients.
+- Implementations _may_ host icons per system, in a shared catalog, or bundle them directly in clients.
 
 ## 10.2. Namespacing: `system` + `resource\_type` → `icon\_key`
 
-To avoid collisions (e.g. “service” in different systems), every Smart Link that wants an icon SHOULD carry enough information to uniquely identify its icon:
+To avoid collisions (e.g. “service” in different systems), every Smart Link that wants an icon _should_ carry enough information to uniquely identify its icon:
 - system (string): a stable identifier for the origin system  
     Examples: “itsm”, “dbportal”, “netsec”, “ado”
 - type / resource\_type (string): type name inside that system  
@@ -370,8 +370,8 @@ Clients that wish to show icons _should_ follow this best-effort resolution orde
     - "dbportal:database" → local “database” icon
 - This requires no network access and allows theming (light/dark/high-contrast).
 3.  `icon\_url` (optional)
-- If there is no local mapping and `icon\_url` is present, the client MAY fetch the icon from that URL (whether it is hosted by the origin system, a shared catalog, or a CDN).
-- Icon fetching _must_ be best-effort and _must nbot_ block rendering of the anchor or card. If the fetch is slow or fails, the client _should_ fall back to a generic icon or no icon.
+- If there is no local mapping and `icon\_url` is present, the client _may_ fetch the icon from that URL (whether it is hosted by the origin system, a shared catalog, or a CDN).
+- Icon fetching _must_ be best-effort and _must not_ block rendering of the anchor or card. If the fetch is slow or fails, the client _should_ fall back to a generic icon or no icon.
 5.  Generic fallback
 - If no icon can be resolved, the client _may_ use a generic icon based on `resource\_type` (for example a generic “ticket” or “database” icon) or a generic “link” icon.
 
@@ -463,7 +463,7 @@ An implementation is:
     – It follows the anchor text and context rules for semantic anchors (links as nouns/noun phrases referring to objects).
 - **SLM Level 1 conformant** if:  
     – It is Level 0 conformant; and  
-    – Its “Copy Smart Link” behavior provides at least plain text and Markdown representations of the link, and SHOULD provide HTML.
+    – Its “Copy Smart Link” behavior provides at least plain text and Markdown representations of the link, and _should_ provide HTML.
 - **SLM Level 2 conformant** if:  
     – It is Level 1 conformant; and  
     – It includes an embedded metadata capsule (for example, a data-smartlink JSON blob) in the HTML for links, describing the target resource.
