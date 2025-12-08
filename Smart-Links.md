@@ -182,6 +182,13 @@ Clients _must not_ break basic link behavior; they _must_ still respect the href
 
 Level 3 defines a simple way to fetch **fresh** metadata about a resource, building on oEmbed-style patterns. This is useful for hovercards, dynamic statuses, and cross-app previews.
 
+## 8.1. Preview endpoint (recommended)
+
+An origin _may_ expose a preview endpoint, for example:
+`GET /.well-known/smartlink?url=<encoded-url>`
+Or:
+`GET /.well-known/smartlink?id=<id>&type=<type>`
+
 **Why `/.well-known/smartlink?`**
 
 The /.well-known/ prefix is **not arbitrary**; it comes from \[RFC 5785\], “Defining Well-Known URIs”. That RFC reserves a top-level path `/.well-known/` on HTTP(S) origins for **discovery endpoints** that are shared across different products and services (for example, `/.well-known/openid-configuration` for OpenID Connect, or `/.well-known/security.txt` for security contact info).
@@ -196,14 +203,7 @@ This also makes Smart Links easier to promote beyond our own environment: if oth
 
 At the same time, deployments are free to expose an **equivalent app-specific endpoint** (for example, `/api/smartlink/preview`) and either proxy or alias it to `/.well-known/smartlink` internally—so we get the benefits of a clean, standard-ish URI without constraining individual teams’ internal API layouts.
 
-## 8.1. Preview endpoint (recommended)
-
-An origin _may_ expose a preview endpoint, for example:
-`GET /.well-known/smartlink?url=<encoded-url>`
-Or:
-`GET /.well-known/smartlink?id=<id>&type=<type>`
-
-**7.2. Response format (oEmbed-style JSON)**
+**8.2. Response format (oEmbed-style JSON)**
 
 The endpoint _should_ return JSON with:
 ```
