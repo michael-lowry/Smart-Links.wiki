@@ -96,7 +96,7 @@ Characteristics:
 Again, Level 0 (clickable, labeled link) plus richer behaviors.
 
 References:  
-- [Link previews — Notion Help Center](https://www.notion.com/help/link-previews)
+- [Link previews — Notion Help Center](https://www.notion.com/help/link-previews) — Notion Help Center
 - [Bring live links into your Notion workspace with link previews](https://www.notion.com/help/guides/notion-api-link-previews-feature) — Notion Guide
 - [Use link previews to collaborate, manage projects, and ship faster](https://www.notion.com/help/guides/manage-projects-using-link-previews) — Notion Guide
 * * *
