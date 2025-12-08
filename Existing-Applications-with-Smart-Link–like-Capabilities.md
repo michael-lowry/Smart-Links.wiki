@@ -1,4 +1,4 @@
-# Existing Applications with Smart Links–like Capabilities
+# Existing Applications with Smart Link–like Capabilities
 
 This document lists well-known products that already implement behaviors similar to **Smart Links Level 0** (and often beyond):
 - They generate links with meaningful, human-readable text (IDs or titles).
