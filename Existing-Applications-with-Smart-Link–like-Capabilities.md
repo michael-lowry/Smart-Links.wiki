@@ -18,7 +18,7 @@ Azure DevOps supports copying one or more work items (e.g., User Story, Task) so
 This is essentially a Level 0 Smart Link: a short, meaningful anchor (work item type + ID) plus optional context (title), with an underlying URL.
 
 Reference:  
-- [Copy or clone work items — Azure Boards documentation](https://learn.microsoft.com/en-us/azure/devops/boards/backlogs/copy-clone-work-items)
+- [Copy or clone work items — Azure Boards documentation](https://learn.microsoft.com/en-us/azure/devops/boards/backlogs/copy-clone-work-items) — Azure Boards documentation
 
 * * *
 ## Atlassian (Jira, Confluence, Trello) – Smart Links
@@ -34,9 +34,9 @@ At minimum, Smart Links provide:
 This aligns with Level 0 and adds higher-level capabilities your proposal covers at Levels 1–2.
 
 References:  
-- [Collaborate using Smart Links — Atlassian Support](https://support.atlassian.com/platform-experiences/docs/collaborate-using-smart-links/)
-- [Use Smart Links to collaborate across products — Atlassian Support](https://support.atlassian.com/platform-experiences/docs/use-smart-links-to-collaborate-across-products/)
-- [Produce reports and integrate with other apps using Smart Links — Atlassian Support](https://support.atlassian.com/platform-experiences/docs/produce-reports-and-integrate-with-other-apps-using-smart-links/)
+- [Collaborate using Smart Links](https://support.atlassian.com/platform-experiences/docs/collaborate-using-smart-links/) — Atlassian Support
+- [Use Smart Links to collaborate across products](https://support.atlassian.com/platform-experiences/docs/use-smart-links-to-collaborate-across-products/) — Atlassian Support
+- [Produce reports and integrate with other apps using Smart Links](https://support.atlassian.com/platform-experiences/docs/produce-reports-and-integrate-with-other-apps-using-smart-links/) — Atlassian Support
 * * *
 ## GitHub – Autolinks and autolinked references
 
@@ -51,8 +51,8 @@ Key points:
 This exactly matches the Level 0 idea of “short, readable identifier → full URL”.
 
 References:  
-- [Autolinked references and URLs — GitHub Docs](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/autolinked-references-and-urls)
-- [Save time linking resources with autolink references — GitHub Blog](https://github.blog/news-insights/product-news/introducing-autolink-references/)
+- [Autolinked references and URLs](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/autolinked-references-and-urls) — GitHub Docs
+- [Save time linking resources with autolink references](https://github.blog/news-insights/product-news/introducing-autolink-references/) — GitHub Blog
 * * *
 ## Slack – Link unfurling
 
@@ -67,7 +67,7 @@ While Slack typically displays the raw URL in the message body, the **preview ca
 This is a Level 0 link (clickable URL) plus Level 2–style preview.
 
 Reference:  
-- [Unfurling links in messages — Slack Developer Docs](https://docs.slack.dev/messaging/unfurling-links-in-messages/)
+- [Unfurling links in messages](https://docs.slack.dev/messaging/unfurling-links-in-messages/) — Slack Developer Docs
 * * *
 ## Microsoft Teams – Link unfurling
 
@@ -80,8 +80,8 @@ Highlights:
 - The app can render a rich, structured card with title, status, and actions (similar to your Level 2 preview).
 
 References:  
-- [Add link unfurling to your app manifest — Microsoft Teams documentation](https://learn.microsoft.com/en-us/microsoftteams/platform/messaging-extensions/how-to/link-unfurling)
-- [Link unfurling with Teams AI Library — Microsoft Learn](https://learn.microsoft.com/en-us/microsoftteams/platform/teams-ai-library/in-depth-guides/message-extensions/link-unfurling)
+- [Add link unfurling to your app manifest](https://learn.microsoft.com/en-us/microsoftteams/platform/messaging-extensions/how-to/link-unfurling) — Microsoft Teams documentation
+- [Link unfurling with Teams AI Library](https://learn.microsoft.com/en-us/microsoftteams/platform/teams-ai-library/in-depth-guides/message-extensions/link-unfurling) — Microsoft Learn
 * * *
 ## Notion – Link previews and mentions
 
@@ -97,8 +97,8 @@ Again, Level 0 (clickable, labeled link) plus richer behaviors.
 
 References:  
 - [Link previews — Notion Help Center](https://www.notion.com/help/link-previews)
-- [Bring live links into your Notion workspace with link previews — Notion Guide](https://www.notion.com/help/guides/notion-api-link-previews-feature)
-- [Use link previews to collaborate, manage projects, and ship faster — Notion Guide](https://www.notion.com/help/guides/manage-projects-using-link-previews)
+- [Bring live links into your Notion workspace with link previews](https://www.notion.com/help/guides/notion-api-link-previews-feature) — Notion Guide
+- [Use link previews to collaborate, manage projects, and ship faster](https://www.notion.com/help/guides/manage-projects-using-link-previews) — Notion Guide
 * * *
 ## Google Docs – Smart Chips
 
@@ -111,8 +111,8 @@ For third-party services, the behavior is powered by add-ons that detect known l
 - Level 2: structured preview on hover/click, supplied by an API.
 
 References:  
-- [Create smart chips for link previewing in Google Docs — Google Developers Blog](https://developers.googleblog.com/create-smart-chips-for-link-previewing-in-google-docs/)
-- [Preview links with smart chips — Google Workspace Developers](https://developers.google.com/workspace/add-ons/guides/preview-links-smart-chips)
+- [Create smart chips for link previewing in Google Docs](https://developers.googleblog.com/create-smart-chips-for-link-previewing-in-google-docs/) — Google Developers Blog
+- [Preview links with smart chips](https://developers.google.com/workspace/add-ons/guides/preview-links-smart-chips) — Google Workspace Developers
 * * *
 ## ServiceNow – Copy Link and link unfurling in integrations
 
@@ -127,5 +127,5 @@ Together, these features give:
 - Beyond Level 0: rich previews when those links are pasted into Teams.
     
 References:  
-- [Change the Copy Link action in Knowledge articles when viewed from Agent WorkSpace](https://support.servicenow.com/kb?id=kb_article_view&sysparm_article=KB0868501)  
-- [Unfurl web links in Microsoft Teams chat — ServiceNow Documentation](https://www.servicenow.com/docs/bundle/zurich-employee-service-management/page/product/sn-teams/concept/enable-link-unfurling-it.html)
+- [Change the Copy Link action in Knowledge articles when viewed from Agent WorkSpace](https://support.servicenow.com/kb?id=kb_article_view&sysparm_article=KB0868501) — ServiceNow Knowledge Base
+- [Unfurl web links in Microsoft Teams chat](https://www.servicenow.com/docs/bundle/zurich-employee-service-management/page/product/sn-teams/concept/enable-link-unfurling-it.html) — ServiceNow Documentation
