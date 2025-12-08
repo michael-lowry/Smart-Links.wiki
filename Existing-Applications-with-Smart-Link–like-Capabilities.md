@@ -18,7 +18,7 @@ Azure DevOps supports copying one or more work items (e.g., User Story, Task) so
 This is essentially a Level 0 Smart Link: a short, meaningful anchor (work item type + ID) plus optional context (title), with an underlying URL.
 
 Reference:  
-- [Copy or clone work items — Azure Boards documentation](https://learn.microsoft.com/en-us/azure/devops/boards/backlogs/copy-clone-work-items) — Azure Boards documentation
+- [Copy or clone work items](https://learn.microsoft.com/en-us/azure/devops/boards/backlogs/copy-clone-work-items) — Azure Boards documentation
 
 * * *
 ## Atlassian (Jira, Confluence, Trello) – Smart Links
@@ -96,7 +96,7 @@ Characteristics:
 Again, Level 0 (clickable, labeled link) plus richer behaviors.
 
 References:  
-- [Link previews — Notion Help Center](https://www.notion.com/help/link-previews) — Notion Help Center
+- [Link previews](https://www.notion.com/help/link-previews) — Notion Help Center
 - [Bring live links into your Notion workspace with link previews](https://www.notion.com/help/guides/notion-api-link-previews-feature) — Notion Guide
 - [Use link previews to collaborate, manage projects, and ship faster](https://www.notion.com/help/guides/manage-projects-using-link-previews) — Notion Guide
 * * *
