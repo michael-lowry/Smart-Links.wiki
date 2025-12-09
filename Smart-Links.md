@@ -14,15 +14,19 @@ Smart Links are a simple, backwards-compatible way to represent references to re
 
 SLM defines four incremental levels of support:
 * **Level 0 — Semantic anchors**
+
     Links use nouns or noun phrases as anchor text, clearly naming the target resource, with optional context text outside the link. This level can be adopted purely as a writing and design convention.
 
 * **Level 1 — Copy-aware links**
+
     Builds on Level 0. A “Copy Smart Link” action produces useful representations of the link in plain text, Markdown, and HTML, so links can be pasted consistently into email, chat, and documentation.
 
 * **Level 2 — Embedded capsules**
+
     Builds on Level 1. The HTML version of a link includes an embedded metadata capsule (for example, a small JSON blob) describing the target resource. Compatible clients can render richer chips/cards without any network calls; other clients simply render the anchor and context text.
 
 * **Level 3 — Federated previews**
+
     Builds on Level 2. The origin system exposes a simple JSON preview endpoint (for example, `/.well-known/smartlink`), allowing clients to request fresh resource metadata for hovercards and dynamic previews in a federated, origin-first way.
 
 Implementers can stop at Level 0 and still be “SLM conformant.”
@@ -100,10 +104,45 @@ Task 2676014: Create pipeline to fetch Helm chart and add it to git
 ^ anchor      ^ context
 ```
     
-In HTML/Markdown, that becomes:
+In Markdown, that becomes:
     `[Task 2676014](https://example.com/workitems/2676014): Create pipeline to fetch Helm chart and add it to git`
     
 Any implementation that follows these anchor and context rules is **SLM Level 0 conformant**.
+
+## 5.3 Separators (optional)
+SLM does **not** prescribe a single separator format. Existing applications already use a variety of separators between:
+* Record type and record number (for numbered resources), and
+* The anchor and any following context text.
+
+To avoid invalidating existing patterns, SLM treats separators as **optional** and leaves their exact form to implementors. When separators are used, they should fulfill two primary goals:
+1. **Readability** — the resulting text should be easy to scan and understand.
+2. **Consistency** — a given system should be internally consistent in its separator usage.
+
+### 5.3.1 Separators within anchors (record type and number)
+For numbered resources, a separator _may_ appear between the record type and the record number as part of the anchor. All of the following are acceptable SLM Level 0 anchors (assuming they name the same incident):
+* INC12345678
+* INC-12345678
+* INC_12345678
+Implementors _may_ choose spaces, hyphens, underscores, or other simple separators here. The key requirement is that the overall anchor remains a **clear noun or noun phrase** naming the resource (for example, “INC12345678 — DB error message”).
+
+### 5.3.2 Separators between anchor and context text
+For all resources (numbered or unnumbered), a separator _may_ appear between the anchor and any following context text. Typical separators include a colon, dash, em dash, or double hyphen.
+All of the following formats are acceptable SLM Level 0 anchors plus context:
+* INC12345678 DB error message
+* INC-12345678: DB error message
+* INC_12345678 — DB error message
+* Task 12345678: Create pipeline to fetch helm chart
+* Task 12345678 -- Create pipeline to fetch helm chart
+
+In these examples:
+* The **anchor** is the noun/noun phrase naming the resource (for example, `INC-12345678`, `Task 12345678`).
+* The **separator** and the following text are part of the surrounding **context**, not required by the spec but recommended when they improve readability.
+
+Implementors _should_:
+* Choose one or a small set of separators per system and use them consistently.
+* Prefer separators that are visually clear and work well in plain text, Markdown, and HTML (for example `:`, `—`, `-`, `--`, or a single space).
+
+As long as the anchor itself remains a noun or noun phrase naming the target resource, SLM Level 0 does not constrain the specific separators used.
 
 * * *
 
@@ -123,11 +162,22 @@ A **“Copy Smart Link”** action _should_ place all of the following on the cl
 3. HTML  
     `<a href="[https://example.com/workitems/2676014](https://example.com/workitems/2676014)"> Task 2676014 </a>: Create pipeline to fetch Helm chart and add it to git`
 
-Consumers that understand Markdown or HTML will use those formats; others fall back to the **plain-text** representation.
+Consumers that understand Markdown or HTML will use those formats; others fall back to the **plain-text** representation. In plain text, the URL _must_ be included so that the result is still a usable link when pasted into environments that do not parse Markdown or HTML.
+
+In the **Plain text** example:
+* `Task 2676014` is the anchor (noun phrase naming the resource).
+* `:` is a separator between the anchor text and context text.
+* `Create pipeline to fetch Helm chart and add it to git` is context text.
+* `--` is a separator between the context text and the URL.
+
+The `--` separator is just an example. Implementors _may_ choose a different separator (for example, `:`, `—`, or another clear delimiter), in line with the “**Separators (optional)**” guidance in Level 0 above. The goals remain:
+1. Readability of the combined text.
+2. Consistency within a given system.
 
 Any implementation that:
 - is Level 0 conformant, and
 - implements the multi-flavor “Copy Smart Link” behavior as described above,
+
 is **SLM Level 1 conformant**.
 
 * * *
