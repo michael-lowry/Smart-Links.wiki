@@ -158,7 +158,7 @@ A **“Copy Smart Link”** action _should_ place all of the following on the cl
 1. Plain text  
     `Task 2676014: Create pipeline to fetch Helm chart and add it to git -- https://example.com/workitems/2676014`
 2. Markdown  
-    `\[Task 2676014\]([https://example.com/workitems/2676014](https://example.com/workitems/2676014)): Create pipeline to fetch Helm chart and add it to git`
+    `[Task 2676014]([https://example.com/workitems/2676014](https://example.com/workitems/2676014)): Create pipeline to fetch Helm chart and add it to git`
 3. HTML  
     `<a href="[https://example.com/workitems/2676014](https://example.com/workitems/2676014)"> Task 2676014 </a>: Create pipeline to fetch Helm chart and add it to git`
 
@@ -197,7 +197,7 @@ When copying as HTML, the link _may_ include a data-smartlink attribute containi
      "title": "Create pipeline to fetch Helm chart and add it to git",
      "status": "Active",
      "url": "[https://example.com/workitems/2676014](https://example.com/workitems/2676014)",
-     "updated\_at": "2025-11-30T22:10:00Z"
+     "updated_at": "2025-11-30T22:10:00Z"
    }'>
   Task 2676014
 </a>: Create pipeline to fetch Helm chart and add it to git
@@ -208,11 +208,11 @@ All fields are **optional except type and one of (key, id, url)**. Consumers _mu
 - `version` (string): Smart Link capsule version, e.g. "0.1".
 - `type` (string): Resource type, e.g. "task", "incident", "document".
 - `key` (string): Human-readable identifier, e.g. "2676014", "INC12345678".
-- `id` (string): Immutable ID, if different (e.g., a GUID or sys\_id).
+- `id` (string): Immutable ID, if different (e.g., a GUID or sys_id).
 - `title` (string): Human-readable title or name.
 - `status` (string): Status in plain language, e.g. "Active", "Closed".
 - `url` (string): Canonical URL to the resource (_should_ match href).
-- `updated\_at` (string, ISO-8601): Last updated timestamp.
+- `updated_at` (string, ISO-8601): Last updated timestamp.
 - Additional fields _may_ be included by implementations.
 
 ## 7.3. Consumer behavior
@@ -260,21 +260,21 @@ The endpoint _should_ return JSON with:
 {
   "version": "0.1",
   "type": "rich",
-  "resource\_type": "task",
+  "resource_type": "task",
   "key": "2676014",
   "id": "0a1b2c3d4e5f67890123456789abcdef",
   "title": "Task 2676014 — Create pipeline to fetch Helm chart and add it to git",
   "status": "Active",
   "url": "[https://example.com/workitems/2676014](https://example.com/workitems/2676014)",
-  "thumbnail\_url": "[https://example.com/workitems/2676014/thumb.png](https://example.com/workitems/2676014/thumb.png)",
-  "updated\_at": "2025-11-30T22:10:00Z"
+  "thumbnail_url": "[https://example.com/workitems/2676014/thumb.png](https://example.com/workitems/2676014/thumb.png)",
+  "updated_at": "2025-11-30T22:10:00Z"
 }
 ```
 
 Required:
 - `version` (string)
 - `type` (string) — _should_ be "rich" for Smart Links
-- `resource\_type` (string)
+- `resource_type` (string)
 - One of (`key`, `id`, `url`)
 
 Other fields are optional and _may_ be ignored by clients.
@@ -307,7 +307,7 @@ This is not required for Smart Links conformance, but strongly recommended as a 
 Smart Links v0.1 is neutral on URL shape, but recommends:
 - **Preferred**: Semantic URLs when feasible  
     Example: [https://example.com/tasks/2676014-create-pipeline-to-fetch-helm-chart](https://example.com/tasks/2676014-create-pipeline-to-fetch-helm-chart)
-- **Always accepted**: Opaque IDs (e.g., GUIDs, sys\_id)  
+- **Always accepted**: Opaque IDs (e.g., GUIDs, sys_id)  
     Example: [https://example.com/tasks/0a1b2c3d4e5f67890123456789abcdef](https://example.com/tasks/0a1b2c3d4e5f67890123456789abcdef)
 
 Capsules and preview endpoints _should_ provide **both**:
@@ -324,24 +324,24 @@ Smart Link icons are optional, purely cosmetic decorations. The Smart Links spec
 
 - Smart Links _must_ remain fully usable (readable anchor + working link) if icons cannot be loaded.
 - Icons _must not_ block link rendering or interaction.
-- The same resource\_type name _may_ mean different things in different systems; icons must therefore be namespaced by system.
+- The same `resource_type` name _may_ mean different things in different systems; icons must therefore be namespaced by system.
 - Implementations _may_ host icons per system, in a shared catalog, or bundle them directly in clients.
 
-## 10.2. Namespacing: `system` + `resource\_type` → `icon\_key`
+## 10.2. Namespacing: `system` + `resource_type` → `icon_key`
 
 To avoid collisions (e.g. “service” in different systems), every Smart Link that wants an icon _should_ carry enough information to uniquely identify its icon:
-- system (string): a stable identifier for the origin system  
+- `system` (string): a stable identifier for the origin system  
     Examples: “itsm”, “dbportal”, “netsec”, “ado”
-- type / resource\_type (string): type name inside that system  
+- `type` / `resource_type` (string): type name inside that system  
     Examples: “incident”, “database”, “service”, “task”
 
 From these, an icon key can be derived:
 
-`icon\_key` = `system` + ":" + `resource\_type`
+`icon_key` = `system` + ":" + `resource_type`
 
 e.g. "itsm:incident", "dbportal:database", "netsec:service"
 
-Rule: Consumers _must_ treat system + resource\_type (or an explicit icon\_key) as the basis for icon choice. The resource\_type alone is not guaranteed to be unique.
+Rule: Consumers _must_ treat `system` + `resource_type` (or an explicit `icon_key`) as the basis for icon choice. The `resource_type` alone is not guaranteed to be unique.
 
 **Hierarchical system identifiers.**  
 The `system` identifier _may_ be **hierarchical**, using dot-separated segments to distinguish families or instances of systems. For example:
@@ -365,8 +365,8 @@ A Smart Link capsule _may_ include:
 
 - `system` (string) – origin system identifier.
 - `type` (string) – resource type (already present in v0.1).
-- `icon\_key` (string, optional) – explicit icon key.
-- `icon\_url` (string, optional) – URL of an icon asset (SVG/PNG/etc.).
+- `icon_key` (string, optional) – explicit icon key.
+- `icon_url` (string, optional) – URL of an icon asset (SVG/PNG/etc.).
 
 Example capsule (in data-smartlink):
 ```
@@ -379,13 +379,13 @@ Example capsule (in data-smartlink):
   "title": "Database outage in region A",
   "status": "Open",
   "url": "[https://itsm.example.com/incident/INC123456](https://itsm.example.com/incident/INC123456)",
-  "updated\_at": "2025-11-30T22:10:00Z",
-  "icon\_key": "itsm:incident",
-  "icon\_url": "[https://itsm.example.com/assets/icons/incident.svg](https://itsm.example.com/assets/icons/incident.svg)"
+  "updated_at": "2025-11-30T22:10:00Z",
+  "icon_key": "itsm:incident",
+  "icon_url": "[https://itsm.example.com/assets/icons/incident.svg](https://itsm.example.com/assets/icons/incident.svg)"
 }
 ```
 
-If `icon\_key` is omitted but system and type are present, clients _may_ construct an icon key as `system` + ":" + `type`.
+If `icon_key` is omitted but system and type are present, clients _may_ construct an icon key as `system` + ":" + `type`.
 
 ### 10.3.2. Level 2 preview response (`/.well-known/smartlink`)
 
@@ -395,16 +395,16 @@ The preview endpoint _may_ return the same fields:
   "version": "0.1",
   "type": "rich",
   "system": "dbportal",
-  "resource\_type": "database",
+  "resource_type": "database",
   "key": "db-00042",
   "id": "9f8e7d6c5b4a3210",
   "title": "db-00042 — Customer reporting database",
   "status": "Provisioned",
   "url": "[https://dbportal.example.com/databases/db-00042](https://dbportal.example.com/databases/db-00042)",
-  "thumbnail\_url": null,
-  "icon\_key": "dbportal:database",
-  "icon\_url": "[https://icons.example.net/smartlink/dbportal/database.svg](https://icons.example.net/smartlink/dbportal/database.svg)",
-  "updated\_at": "2025-11-30T22:10:00Z"
+  "thumbnail_url": null,
+  "icon_key": "dbportal:database",
+  "icon_url": "[https://icons.example.net/smartlink/dbportal/database.svg](https://icons.example.net/smartlink/dbportal/database.svg)",
+  "updated_at": "2025-11-30T22:10:00Z"
 }
 ```
 
@@ -415,15 +415,15 @@ All icon fields are optional; clients _must_ ignore unknown fields.
 Clients that wish to show icons _should_ follow this best-effort resolution order:
 
 1.  Local/client mapping (preferred)
-- Use a local map from `icon\_key` (or `system` + `type`) to a built-in icon, for example:
+- Use a local map from `icon_key` (or `system` + `type`) to a built-in icon, for example:
     - "itsm:incident" → local “incident” icon
     - "dbportal:database" → local “database” icon
 - This requires no network access and allows theming (light/dark/high-contrast).
-3.  `icon\_url` (optional)
-- If there is no local mapping and `icon\_url` is present, the client _may_ fetch the icon from that URL (whether it is hosted by the origin system, a shared catalog, or a CDN).
+3.  `icon_url` (optional)
+- If there is no local mapping and `icon_url` is present, the client _may_ fetch the icon from that URL (whether it is hosted by the origin system, a shared catalog, or a CDN).
 - Icon fetching _must_ be best-effort and _must not_ block rendering of the anchor or card. If the fetch is slow or fails, the client _should_ fall back to a generic icon or no icon.
 5.  Generic fallback
-- If no icon can be resolved, the client _may_ use a generic icon based on `resource\_type` (for example a generic “ticket” or “database” icon) or a generic “link” icon.
+- If no icon can be resolved, the client _may_ use a generic icon based on `resource_type` (for example a generic “ticket” or “database” icon) or a generic “link” icon.
 
 Requirement: Icon lookup _must not_ prevent the link from being displayed or activated. Links must always render with visible anchor text and a working href regardless of icon availability.
 
@@ -436,10 +436,10 @@ The Smart Links v0.1 spec is neutral about where icons are hosted:
 
 Implementations are free to mix these approaches. For example:
 
-- A client might have local icons for common `system:type` combinations, and only use `icon\_url` for rare or custom types.
+- A client might have local icons for common `system:type` combinations, and only use `icon_url` for rare or custom types.
 - Some systems might not provide icons at all; clients would then rely solely on local mappings and generic fallbacks.
 
-The spec only standardizes how icon metadata is described (`system`, `type`, `icon\_key`, `icon\_url`) and how clients should gracefully fall back. It does not introduce any new mandatory infrastructure or single point of failure for icons.
+The spec only standardizes how icon metadata is described (`system`, `type`, `icon_key`, `icon_url`) and how clients should gracefully fall back. It does not introduce any new mandatory infrastructure or single point of failure for icons.
 
 ## 10.6. Icon Examples
 
@@ -456,8 +456,8 @@ Example HTML:
      "title": "Database outage in region A",
      "status": "Open",
      "url": "[https://itsm.example.com/incident/INC123456](https://itsm.example.com/incident/INC123456)",
-     "icon\_key": "itsm:incident",
-     "icon\_url": "[https://itsm.example.com/assets/icons/incident.svg](https://itsm.example.com/assets/icons/incident.svg)"
+     "icon_key": "itsm:incident",
+     "icon_url": "[https://itsm.example.com/assets/icons/incident.svg](https://itsm.example.com/assets/icons/incident.svg)"
    }'>
   INC123456
 </a>: Database outage in region A
@@ -475,13 +475,13 @@ Example HTML:
      "title": "db-00042 — Customer reporting database",
      "status": "Provisioned",
      "url": "[https://dbportal.example.com/databases/db-00042](https://dbportal.example.com/databases/db-00042)",
-     "icon\_key": "dbportal:database",
-     "icon\_url": "[https://icons.example.net/smartlink/dbportal/database.svg](https://icons.example.net/smartlink/dbportal/database.svg)"
+     "icon_key": "dbportal:database",
+     "icon_url": "[https://icons.example.net/smartlink/dbportal/database.svg](https://icons.example.net/smartlink/dbportal/database.svg)"
    }'>
   db-00042
 </a>: Customer reporting database
 ```
-Clients _may_ ignore `icon\_url` and simply use a local icon for "dbportal:database" if one exists.
+Clients _may_ ignore `icon_url` and simply use a local icon for "dbportal:database" if one exists.
 
 * * *
 
