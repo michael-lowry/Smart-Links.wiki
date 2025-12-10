@@ -283,7 +283,7 @@ Other fields are optional and _may_ be ignored by clients.
 ## 8.3. Client resolution order (example)
 
 A Smart Link-aware client _may_:
-1. Use **Level 1 capsule** if present.
+1. Use **Level 2 capsule** if present.
 2. If fresh data is needed, call the origin’s `/.well-known/smartlink`.
 3. If that fails, fall back to:
     - Open Graph tags, if it fetches the page.
@@ -358,9 +358,9 @@ Clients _must_ treat `system` as an **opaque identifier** (i.e., not parse or in
 
 ## 10.3. Icon fields in Smart Link data
 
-Icon metadata is carried using optional fields in both Level 1 capsules and Level 2 preview responses.
+Icon metadata is carried using optional fields in both Level 2 capsules and Level 3 preview responses.
 
-### 10.3.1. Level 1 capsule (data-smartlink)
+### 10.3.1. Level 2 capsule (data-smartlink)
 
 A Smart Link capsule _may_ include:
 
@@ -388,7 +388,7 @@ Example capsule (in data-smartlink):
 
 If `icon_key` is omitted but system and type are present, clients _may_ construct an icon key as `system` + ":" + `type`.
 
-### 10.3.2. Level 2 preview response (`/.well-known/smartlink`)
+### 10.3.2. Level 3 preview response (`/.well-known/smartlink`)
 
 The preview endpoint _may_ return the same fields:
 ```
