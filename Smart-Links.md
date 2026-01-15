@@ -154,16 +154,19 @@ Level 1 still requires no network calls or new endpoints.
 
 ## 6.1 Copy formats (required for Level 1)
 
-A **“Copy Smart Link”** action _should_ place all of the following on the clipboard, when possible. This allows different target applications to choose the format they understand best.
+A **“Copy Smart Link”** action _should_ place multiple representations on the clipboard so that pasting is destination-aware. Due to cross-browser differences, not all clipboard MIME types are consistently supported. Level 1 therefore defines a small set of required formats and a set of best-effort formats.
 
-1. Plain text  
-    `Task 2676014: Create pipeline to fetch Helm chart and add it to git -- https://example.com/workitems/2676014`
-2. Markdown  
+1. Plain text (required)
+    MIME type: `text/plain`
+    Example: `Task 2676014: Create pipeline to fetch Helm chart and add it to git -- https://example.com/workitems/2676014`
+2. HTML (required where supported; otherwise best-effort)
+    MIME type: `text/html`
+    Example: `<a href="[https://example.com/workitems/2676014](https://example.com/workitems/2676014)"> Task 2676014 </a>: Create pipeline to fetch Helm chart and add it to git`
+3. Markdown (best-effort)
+    MIME type: `text/markdown`
     `[Task 2676014]([https://example.com/workitems/2676014](https://example.com/workitems/2676014)): Create pipeline to fetch Helm chart and add it to git`
-3. HTML  
-    `<a href="[https://example.com/workitems/2676014](https://example.com/workitems/2676014)"> Task 2676014 </a>: Create pipeline to fetch Helm chart and add it to git`
 
-Consumers that understand Markdown or HTML will use those formats; others fall back to the **plain-text** representation. In plain text, the URL _must_ be included so that the result is still a usable link when pasted into environments that do not parse Markdown or HTML.
+Consumers that understand HTML or Markdown will use those formats; others fall back to the **plain-text** representation. In plain text, the URL _must_ be included so that the result is still a usable link when pasted into environments that do not parse Markdown or HTML.
 
 In the **Plain text** example:
 * `Task 2676014` is the anchor (noun phrase naming the resource).
@@ -171,7 +174,7 @@ In the **Plain text** example:
 * `Create pipeline to fetch Helm chart and add it to git` is context text.
 * `--` is a separator between the context text and the URL.
 
-The `--` separator is just an example. Implementors _may_ choose a different separator (for example, `:`, `—`, or another clear delimiter), in line with the “**Separators (optional)**” guidance in Level 0 above. The goals remain:
+The `--` separator is just an example. Implementers _may_ choose a different separator (for example, `:`, `—`, or another clear delimiter), in line with the “**Separators (optional)**” guidance in Level 0 above. The goals remain:
 1. Readability of the combined text.
 2. Consistency within a given system.
 
@@ -514,7 +517,7 @@ An implementation is:
     – It follows the anchor text and context rules for semantic anchors (links as nouns/noun phrases referring to objects).
 - **SLM Level 1 conformant** if:  
     – It is Level 0 conformant; and  
-    – Its “Copy Smart Link” behavior provides at least plain text and Markdown representations of the link, and _should_ provide HTML.
+    – Its “Copy Smart Link” behavior always copies a plain text representation of the link, copies an HTML representation where supported, and makes a best effort to copy a Markdown representation.
 - **SLM Level 2 conformant** if:  
     – It is Level 1 conformant; and  
     – It includes an embedded metadata capsule (for example, a data-smartlink JSON blob) in the HTML for links, describing the target resource.
