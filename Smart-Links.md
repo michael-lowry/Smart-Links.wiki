@@ -4,13 +4,13 @@ v0.1 (Draft)
 
 # 1\. Overview
 
-This document defines Structured Link Metadata (SLM) v0.1, an application profile for enhancing ordinary hyperlinks with human-friendly text and optional structured metadata, while remaining fully backward-compatible with plain text, Markdown, and HTML. Informally, SLM describes what we refer to as Smart Links.
+This document defines Structured Link Metadata (SLM) v0.1, an application profile for enhancing ordinary hyperlinks with human-friendly text and optional structured metadata, while remaining fully backward-compatible with plain text and HTML. Informally, SLM describes what we refer to as Smart Links.
 
 Smart Links are a simple, backwards-compatible way to represent references to resources (e.g., work items, incidents, documents) that:
-* Look good and are readable in plain text, Markdown, and HTML.
+* Look good and are readable in plain text and HTML.
 * Are accessible (good anchor text, screen-reader-friendly).
 * Can be upgraded to rich previews, chips, or cards without breaking basic links.
-* Build on existing, widely adopted standards (Markdown, HTML, Open Graph, oEmbed-style JSON).
+* Build on existing, widely adopted standards (HTML, Markdown, Open Graph, oEmbed-style JSON).
 
 SLM defines four incremental levels of support:
 * **Level 0 — Semantic anchors**
@@ -19,7 +19,7 @@ SLM defines four incremental levels of support:
 
 * **Level 1 — Copy-aware links**
 
-    Builds on Level 0. A “Copy Smart Link” action produces useful representations of the link in plain text, Markdown, and HTML, so links can be pasted consistently into email, chat, and documentation.
+    Builds on Level 0. A “Copy Smart Link” action produces useful representations of the link in plain text and HTML, so links can be pasted consistently into email, chat, and documentation.
 
 * **Level 2 — Embedded capsules**
 
@@ -36,7 +36,7 @@ Implementers can stop at Level 0 and still be “SLM conformant.”
 # 2\. Goals
 
 -   **Simple to adopt**: A team can reach Level 0 in one sprint.
--   **Backward compatible**: All Smart Links are valid, normal links in plain text, Markdown, and HTML.
+-   **Backward compatible**: All Smart Links are valid, normal links in plain text and HTML.
 -   **Incremental**: Each level adds capabilities without breaking previous levels.
 -   **Standards-friendly**: Reuse existing patterns (Open Graph, oEmbed-style JSON) rather than inventing new ones.
 -   **Accessible by default**: Good anchor text and link semantics are part of the spec.
@@ -56,7 +56,7 @@ Smart Links v0.1 does **not** define:
 # 4\. Terminology
 
 -   **Resource**: The thing being linked (e.g., “Task 2676014”, “INC12345678”, “Q3 Release Notes”).
--   **Anchor text**: The visible text inside the <a> tag or Markdown \[...\].
+-   **Anchor text**: The visible text inside the <a> tag.
 -   **Context text**: Optional plain text around the anchor, e.g., : Create pipeline….
 -   **Smart Link capsule**: A small JSON blob attached to a link that describes the resource.
 -   **Origin**: The application that owns the resource and serves its URL.
@@ -104,8 +104,8 @@ Task 2676014: Create pipeline to fetch Helm chart and add it to git
 ^ anchor      ^ context
 ```
     
-In Markdown, that becomes:
-    `[Task 2676014](https://example.com/workitems/2676014): Create pipeline to fetch Helm chart and add it to git`
+In HTML, that becomes:
+    `<a href="https://example.com/workitems/2676014">Task 2676014</a>: Create pipeline to fetch Helm chart and add it to git`
     
 Any implementation that follows these anchor and context rules is **SLM Level 0 conformant**.
 
@@ -139,9 +139,9 @@ In these examples:
 * The **anchor** is the noun/noun phrase naming the resource (for example, `INC-12345678`, `Task 12345678`).
 * The **separator** and the following text are part of the surrounding **context**, not required by the spec but recommended when they improve readability.
 
-Implementors _should_:
+Implementers _should_:
 * Choose one or a small set of separators per system and use them consistently.
-* Prefer separators that are visually clear and work well in plain text, Markdown, and HTML (for example `:`, `—`, `-`, `--`, or a single space).
+* Prefer separators that are visually clear and work well in plain text and HTML (for example `:`, `—`, `-`, `--`, or a single space).
 
 As long as the anchor itself remains a noun or noun phrase naming the target resource, SLM Level 0 does not constrain the specific separators used.
 
@@ -154,19 +154,27 @@ Level 1 still requires no network calls or new endpoints.
 
 ## 6.1 Copy formats (required for Level 1)
 
-A **“Copy Smart Link”** action _should_ place multiple representations on the clipboard so that pasting is destination-aware. Due to cross-browser differences, not all clipboard MIME types are consistently supported. Level 1 therefore defines a small set of required formats and a set of best-effort formats.
+A **“Copy Smart Link”** action _should_ place multiple representations on the clipboard so that pasting is destination-aware. The required formats are `text/plain` and `text/html`. These are the two text data types mandated by the W3C draft standard [Clipboard API and events](https://www.w3.org/TR/clipboard-apis/).
 
-1. Plain text (required)
-    MIME type: `text/plain`
-    Example: `Task 2676014: Create pipeline to fetch Helm chart and add it to git -- https://example.com/workitems/2676014`
-2. HTML (required where supported; otherwise best-effort)
-    MIME type: `text/html`
-    Example: `<a href="[https://example.com/workitems/2676014](https://example.com/workitems/2676014)"> Task 2676014 </a>: Create pipeline to fetch Helm chart and add it to git`
-3. Markdown (best-effort)
-    MIME type: `text/markdown`
+### 6.1.1 Plain text (`text/plain`)
+The `text/plain` clipboard payload _must_ include:
+* The anchor text/resource identifier
+* The context text, if defined
+* the URL in literal form
+
+Implementations _may_ choose one of the following plain-text encodings, or another encoding that meets the above requirements. Implementations _should_ apply the chosen encoding consistently within a given system.
+
+**** Example A: Plain text encoding
+    `Task 2676014: Create pipeline to fetch Helm chart and add it to git -- https://example.com/workitems/2676014`
+
+**** Example B: Markdown encoding
     `[Task 2676014]([https://example.com/workitems/2676014](https://example.com/workitems/2676014)): Create pipeline to fetch Helm chart and add it to git`
 
-Consumers that understand HTML or Markdown will use those formats; others fall back to the **plain-text** representation. In plain text, the URL _must_ be included so that the result is still a usable link when pasted into environments that do not parse Markdown or HTML.
+### 6.1.2 HTML (`text/html`)
+The `text/html` clipboard payload _should_ be included if the client supports multi-format clipboard writes.
+    `<a href="[https://example.com/workitems/2676014](https://example.com/workitems/2676014)"> Task 2676014 </a>: Create pipeline to fetch Helm chart and add it to git`
+
+Consumers that understand HTML will use that format; others fall back to the **plain-text** representation. If Markdown-encoded text is included in the plain text representation, consumers _may_ decode this text and display a clickable link.
 
 In the **Plain text** example:
 * `Task 2676014` is the anchor (noun phrase naming the resource).
@@ -517,7 +525,7 @@ An implementation is:
     – It follows the anchor text and context rules for semantic anchors (links as nouns/noun phrases referring to objects).
 - **SLM Level 1 conformant** if:  
     – It is Level 0 conformant; and  
-    – Its “Copy Smart Link” behavior always copies a plain text representation of the link, copies an HTML representation where supported, and makes a best effort to copy a Markdown representation.
+    – Its “Copy Smart Link” behavior always copies a plain text and HTML representation representation of the link.
 - **SLM Level 2 conformant** if:  
     – It is Level 1 conformant; and  
     – It includes an embedded metadata capsule (for example, a data-smartlink JSON blob) in the HTML for links, describing the target resource.
