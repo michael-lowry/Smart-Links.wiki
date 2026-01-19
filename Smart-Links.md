@@ -164,15 +164,15 @@ The `text/plain` clipboard payload _must_ include:
 
 Implementations _may_ choose one of the following plain-text encodings, or another encoding that meets the above requirements. Implementations _should_ apply the chosen encoding consistently within a given system.
 
-**Example A: Plain text encoding**
-    `Task 2676014: Create pipeline to fetch Helm chart and add it to git -- https://example.com/workitems/2676014`
+- **Example A: Plain text encoding**
+`Task 2676014: Create pipeline to fetch Helm chart and add it to git -- https://example.com/workitems/2676014`
 
-**Example B: Markdown encoding**
-    `[Task 2676014]([https://example.com/workitems/2676014](https://example.com/workitems/2676014)): Create pipeline to fetch Helm chart and add it to git`
+- **Example B: Markdown encoding**
+`[Task 2676014]([https://example.com/workitems/2676014](https://example.com/workitems/2676014)): Create pipeline to fetch Helm chart and add it to git`
 
 ### 6.1.2 HTML (`text/html`)
 The `text/html` clipboard payload _should_ be included if the client supports multi-format clipboard writes.
-    `<a href="[https://example.com/workitems/2676014](https://example.com/workitems/2676014)"> Task 2676014 </a>: Create pipeline to fetch Helm chart and add it to git`
+`<a href="[https://example.com/workitems/2676014](https://example.com/workitems/2676014)"> Task 2676014 </a>: Create pipeline to fetch Helm chart and add it to git`
 
 Consumers that understand HTML will use that format; others fall back to the **plain-text** representation. If Markdown-encoded text is included in the plain text representation, consumers _may_ decode this text and display a clickable link.
 
