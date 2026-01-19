@@ -164,10 +164,10 @@ The `text/plain` clipboard payload _must_ include:
 
 Implementations _may_ choose one of the following plain-text encodings, or another encoding that meets the above requirements. Implementations _should_ apply the chosen encoding consistently within a given system.
 
-**** Example A: Plain text encoding
+**Example A: Plain text encoding**
     `Task 2676014: Create pipeline to fetch Helm chart and add it to git -- https://example.com/workitems/2676014`
 
-**** Example B: Markdown encoding
+**Example B: Markdown encoding**
     `[Task 2676014]([https://example.com/workitems/2676014](https://example.com/workitems/2676014)): Create pipeline to fetch Helm chart and add it to git`
 
 ### 6.1.2 HTML (`text/html`)
