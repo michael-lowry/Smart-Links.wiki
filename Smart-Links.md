@@ -102,6 +102,7 @@ Example:
 ```
 Task 2676014: Create pipeline to fetch Helm chart and add it to git
 ^ anchor      ^ context
+            ^ separator
 ```
     
 In HTML, that becomes:
@@ -114,7 +115,7 @@ SLM does **not** prescribe a single separator format. Existing applications alre
 * Record type and record number (for numbered resources), and
 * The anchor and any following context text.
 
-To avoid invalidating existing patterns, SLM treats separators as **optional** and leaves their exact form to implementors. When separators are used, they should fulfill two primary goals:
+To avoid invalidating existing patterns, SLM treats separators as **optional** and leaves their exact form to implementers. When separators are used, they should fulfill two primary goals:
 1. **Readability** — the resulting text should be easy to scan and understand.
 2. **Consistency** — a given system should be internally consistent in its separator usage.
 
@@ -124,7 +125,7 @@ For numbered resources, a separator _may_ appear between the record type and the
 * INC-12345678
 * INC_12345678
 
-Implementors _may_ choose spaces, hyphens, underscores, or other simple separators here. The key requirement is that the overall anchor remains a **clear noun or noun phrase** naming the resource (for example, “INC12345678 — DB error message”).
+Implementers _may_ choose spaces, hyphens, underscores, or other simple separators here. The key requirement is that the overall anchor remains a **clear noun or noun phrase** naming the resource (for example, “INC12345678 — DB error message”).
 
 ### 5.3.2 Separators between anchor and context text
 For all resources (numbered or unnumbered), a separator _may_ appear between the anchor and any following context text. Typical separators include a colon, dash, em dash, or double hyphen.
@@ -165,10 +166,12 @@ The `text/plain` clipboard payload _must_ include:
 Implementations _may_ choose one of the following plain-text encodings, or another encoding that meets the above requirements. Implementations _should_ apply the chosen encoding consistently within a given system.
 
 - **Example A: Plain text encoding**
-`Task 2676014: Create pipeline to fetch Helm chart and add it to git -- https://example.com/workitems/2676014`
+
+    `Task 2676014: Create pipeline to fetch Helm chart and add it to git -- https://example.com/workitems/2676014`
 
 - **Example B: Markdown encoding**
-`[Task 2676014]([https://example.com/workitems/2676014](https://example.com/workitems/2676014)): Create pipeline to fetch Helm chart and add it to git`
+
+    `[Task 2676014]([https://example.com/workitems/2676014](https://example.com/workitems/2676014)): Create pipeline to fetch Helm chart and add it to git`
 
 ### 6.1.2 HTML (`text/html`)
 The `text/html` clipboard payload _should_ be included if the client supports multi-format clipboard writes.
