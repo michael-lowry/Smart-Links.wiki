@@ -31,7 +31,7 @@ At minimum, Smart Links provide:
 - A **readable label** (page title, issue key like `PROJ-123`, etc.)
 - A direct link to the underlying resource
 
-This aligns with Level 0 and adds higher-level capabilities your proposal covers at Levels 1–2.
+This aligns with Level 0 and adds higher-level capabilities.
 
 **References:**
 - [Collaborate using Smart Links](https://support.atlassian.com/platform-experiences/docs/collaborate-using-smart-links/) — Atlassian Support
@@ -77,7 +77,7 @@ Microsoft Teams lets apps register for specific domains so that when a user past
 
 **Highlights:**
 - The message retains a clickable URL (Level 0).
-- The app can render a rich, structured card with title, status, and actions (similar to your Level 2 preview).
+- The app can render a rich, structured card with title, status, and actions.
 
 **References:**
 - [Add link unfurling to your app manifest](https://learn.microsoft.com/en-us/microsoftteams/platform/messaging-extensions/how-to/link-unfurling) — Microsoft Teams documentation
