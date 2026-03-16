@@ -204,31 +204,36 @@ Level 2 adds an **embedded metadata capsule** to HTML links. This capsule allows
 ## 7.1. Capsule attribute
 When copying as HTML, the link _may_ include a data-smartlink attribute containing a small JSON document:
 ```
-<a href="[https://example.com/workitems/2676014](https://example.com/workitems/2676014)"
-   data-smartlink='{
-     "version": "0.1",
-     "type": "task",
-     "key": "2676014",
-     "title": "Create pipeline to fetch Helm chart and add it to git",
-     "status": "Active",
-     "url": "[https://example.com/workitems/2676014](https://example.com/workitems/2676014)",
-     "updated_at": "2025-11-30T22:10:00Z"
-   }'>
-  Task 2676014
+<a href="https://example.com/workitems/2676014"
+   data-smartlink='{
+     "version": "0.1",
+     "system": "devops",
+     "type": "task",
+     "key": "Task 2676014",
+     "id": "2676014",
+     "title": "Create pipeline to fetch Helm chart and add it to git",
+     "status": "Active",
+     "url": "https://example.com/workitems/2676014",
+     "updated_at": "2025-11-30T22:10:00Z"
+     "icon_ref": "url:https:/example.com/icons/workitem.svg"
+   }'>
+  Task 2676014
 </a>: Create pipeline to fetch Helm chart and add it to git
 ```
 
 ## 7.2. Capsule schema (v0.1)
-All fields are **optional except type and one of (key, id, url)**. Consumers _must_ ignore unknown fields.
-- `version` (string): Smart Link capsule version, e.g. "0.1".
-- `type` (string): Resource type, e.g. "task", "incident", "document".
-- `key` (string): Human-readable identifier, e.g. "2676014", "INC12345678".
-- `id` (string): Immutable ID, if different (e.g., a GUID or sys_id).
-- `title` (string): Human-readable title or name.
-- `status` (string): Status in plain language, e.g. "Active", "Closed".
-- `url` (string): Canonical URL to the resource (_should_ match href).
-- `updated_at` (string, ISO-8601): Last updated timestamp.
-- Additional fields _may_ be included by implementations.
+All fields are optional except `type` and one of (`key`, `id`, `url`). Consumers must ignore unknown fields.
+-  `key` (string, optional): Human-readable identifier, e.g. "2676014", "INC12345678".
+-  `title` (string, optional): Human-readable title or name.
+-  `url` (string, optional): Canonical URL to the resource (should match href).
+-  `system` (string, optional): Origin system identifier (recommended when links from multiple systems may be mixed).
+-  `type` (string): Resource type, e.g. "task", "incident", "document".
+-  `id` (string, optional): Immutable ID, if different (e.g. a GUID or sys\_id).
+-  `status` (string, optional): Status in plain language, e.g. "Active", "Closed".
+-  `icon_ref` (string, optional): Icon reference token (see Section 10).
+-  `version` (string): Smart Link capsule version, e.g. "0.1".
+-  `updated_at` (string, ISO-8601, optional): Last updated timestamp.
+Additional fields may be included by implementations.
 
 ## 7.3. Consumer behavior
 Clients that understand Smart Links _may_:
@@ -342,33 +347,29 @@ Smart Link icons are optional, purely cosmetic decorations. The Smart Links spec
 - The same `resource_type` name _may_ mean different things in different systems; icons must therefore be namespaced by system.
 - Implementations _may_ host icons per system, in a shared catalog, or bundle them directly in clients.
 
-## 10.2. Namespacing: `system` + `resource_type` → `icon_key`
+## 10.2. ## Namespacing: `system` + `type` → icon identity (alternative to explicit icon\_ref)
 
-To avoid collisions (e.g. “service” in different systems), every Smart Link that wants an icon _should_ carry enough information to uniquely identify its icon:
-- `system` (string): a stable identifier for the origin system  
+To avoid collisions (e.g. “service” in different systems), Smart Links that want icons must carry enough information to uniquely identify the icon. Icons are optional and purely cosmetic.
+
+-   `system` (string): A stable identifier for the origin system  
     Examples: “itsm”, “dbportal”, “netsec”, “ado”
-- `type` / `resource_type` (string): type name inside that system  
+-   `type` (string): Type name inside that system  
     Examples: “incident”, “database”, “service”, “task”
+    
+If `icon_ref` is omitted but `system` and `type` are present, clients may derive a stable icon identity from them. A recommended derivation is:
+-   Derived icon reference: `icon_ref = "key:" + system + ":" + type`  
+    Examples: `key:itsm:incident`, `key:dbportal:database`, `key:netsec:service`
 
-From these, an icon key can be derived:
+Rule: Consumers must treat `system` + `type` (or an explicit `icon_ref`) as the basis for icon choice. The `type` alone is not guaranteed to be unique.
 
-`icon_key` = `system` + ":" + `resource_type`
+**Hierarchical system identifiers**
+The `system` identifier may be hierarchical, using dot-separated segments to distinguish families or instances of systems. For example:
 
-e.g. "itsm:incident", "dbportal:database", "netsec:service"
+-   `itsm` – generic ITSM platform
+-   `itsm.servicenow` – ITSM on ServiceNow
+-   `itsm.servicenow.esm` – the ESM instance on ServiceNow
 
-Rule: Consumers _must_ treat `system` + `resource_type` (or an explicit `icon_key`) as the basis for icon choice. The `resource_type` alone is not guaranteed to be unique.
-
-**Hierarchical system identifiers.**  
-The `system` identifier _may_ be **hierarchical**, using dot-separated segments to distinguish families or instances of systems. For example:
-- `itsm` – generic ITSM platform
-- `itsm.servicenow` – ITSM on ServiceNow
-- `itsm.servicenow.esm` – the ESM instance on ServiceNow
-
-Hierarchical identifiers allow organizations to:
-- reuse the same `resource_type` (e.g. `incident`, `task`, `service`) across different platforms or instances, and
-- keep icon and behavior mappings unambiguous at the appropriate level of granularity.   
-
-Clients _must_ treat `system` as an **opaque identifier** (i.e., not parse or interpret its internal structure) except for string equality. Any hierarchical semantics are for administrators and documentation, not for protocol behavior.
+Clients must treat `system` as an opaque identifier (i.e., not parse or interpret its internal structure) except for string equality. Any hierarchical semantics are for administrators and documentation, not for protocol behavior.
 
 ## 10.3. Icon fields in Smart Link data
 
@@ -376,50 +377,54 @@ Icon metadata is carried using optional fields in both Level 2 capsules and Leve
 
 ### 10.3.1. Level 2 capsule (data-smartlink)
 
-A Smart Link capsule _may_ include:
+A Smart Link capsule may include:
+-   `system` (string) – origin system identifier.
+-   `type` (string) – resource type.
+-   `icon_ref` (string, optional) – icon reference token.
 
-- `system` (string) – origin system identifier.
-- `type` (string) – resource type (already present in v0.1).
-- `icon_key` (string, optional) – explicit icon key.
-- `icon_url` (string, optional) – URL of an icon asset (SVG/PNG/etc.).
+`icon_ref` is a flexible token. Recommended schemes include:
+-   `key:<system>:<type>` (client/local mapping key)  
+    Example: `key:itsm:incident`
+-   `url:<https://…>` (fetchable icon asset, e.g. SVG/PNG/WebP)  
+    Example: `url:https://itsm.example.com/assets/icons/incident.svg`
+-   `font:<family>#<glyph>` (best-effort hint, only meaningful where the font is available)  
+    Example: `font:bowtie#work-item-bug`
+
+Clients must treat `icon_ref` as an optional hint: failure to resolve or load an icon must not block rendering or interaction.
 
 Example capsule (in data-smartlink):
 ```
 {
-  "version": "0.1",
-  "system": "itsm",
-  "type": "incident",
-  "key": "INC123456",
-  "id": "0a1b2c3d4e5f6789",
-  "title": "Database outage in region A",
-  "status": "Open",
-  "url": "[https://itsm.example.com/incident/INC123456](https://itsm.example.com/incident/INC123456)",
-  "updated_at": "2025-11-30T22:10:00Z",
-  "icon_key": "itsm:incident",
-  "icon_url": "[https://itsm.example.com/assets/icons/incident.svg](https://itsm.example.com/assets/icons/incident.svg)"
+"version": "0.1",
+"system": "itsm",
+"type": "incident",
+"key": "INC123456",
+"id": "0a1b2c3d4e5f6789",
+"title": "Database outage in region A",
+"status": "Open",
+"url": "https://itsm.example.com/incident/INC123456",
+"updated_at": "2025-11-30T22:10:00Z",
+"icon_ref": "key:itsm:incident"
 }
 ```
 
-If `icon_key` is omitted but system and type are present, clients _may_ construct an icon key as `system` + ":" + `type`.
+If icon_ref is omitted but system and type are present, clients may derive icon_ref as key:<system>:<type>.
 
 ### 10.3.2. Level 3 preview response (`/.well-known/smartlink`)
 
 The preview endpoint _may_ return the same fields:
 ```
 {
-  "version": "0.1",
-  "type": "rich",
-  "system": "dbportal",
-  "resource_type": "database",
-  "key": "db-00042",
-  "id": "9f8e7d6c5b4a3210",
-  "title": "db-00042 — Customer reporting database",
-  "status": "Provisioned",
-  "url": "[https://dbportal.example.com/databases/db-00042](https://dbportal.example.com/databases/db-00042)",
-  "thumbnail_url": null,
-  "icon_key": "dbportal:database",
-  "icon_url": "[https://icons.example.net/smartlink/dbportal/database.svg](https://icons.example.net/smartlink/dbportal/database.svg)",
-  "updated_at": "2025-11-30T22:10:00Z"
+"version": "0.1",
+"system": "dbportal",
+"type": "database",
+"key": "db-00042",
+"id": "9f8e7d6c5b4a3210",
+"title": "db-00042 — Customer reporting database",
+"status": "Provisioned",
+"url": "https://dbportal.example.com/databases/db-00042",
+"icon_ref": "url:https://icons.example.net/smartlink/dbportal/database.svg",
+"updated_at": "2025-11-30T22:10:00Z"
 }
 ```
 
