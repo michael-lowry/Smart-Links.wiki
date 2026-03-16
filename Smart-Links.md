@@ -431,35 +431,40 @@ The preview endpoint _may_ return the same fields:
 All icon fields are optional; clients _must_ ignore unknown fields.
 
 ## 10.4. Client icon resolution order
+Clients that wish to show icons SHOULD follow this best-effort resolution order. Icons are optional and purely cosmetic; icon resolution MUST NOT block link rendering or activation.
 
-Clients that wish to show icons _should_ follow this best-effort resolution order:
+1.  **Local/client mapping (preferred)**
+    -   Use a local map from a stable icon identity to a built-in icon (design-system assets), for example:
+        -   `key:itsm:incident` → local “incident” icon
+        -   `key:dbportal:database` → local “database” icon
+    -   This requires no network access and allows theming (light/dark/high-contrast).
+    **Stable icon identity sources (in priority order):**
+    -   If `icon_ref` is present and uses the `key:` scheme, clients SHOULD use it directly.  
+        Example: `icon_ref = "key:itsm:incident"`
+    -   Otherwise, if `system` and `type` are present, clients MAY derive a stable key as:  
+        `icon_ref = "key:" + system + ":" + type`  
+        Example: `key:itsm:incident`
+2.  **Fetchable icon reference (optional)**
+    -   If no local mapping exists and `icon_ref` is a fetchable URL reference (e.g., `url:https://…`), the client MAY fetch the icon from that URL (origin-hosted, shared catalog, or CDN).
+    -   Fetching MUST be best-effort and MUST NOT block rendering. If the fetch is slow or fails, fall back to a generic icon or no icon.
+3.  **Non-portable hints (best-effort)**
+    -   If `icon_ref` uses a non-portable scheme (e.g., `font:`), clients MAY render it only when required assets are known to be available in that environment; otherwise they SHOULD ignore it.
+4.  **Generic fallback**
+    -   If no icon can be resolved, the client MAY use a generic icon based on `type` (e.g., generic “ticket”, “database”) or a generic “link” icon.
 
-1.  Local/client mapping (preferred)
-- Use a local map from `icon_key` (or `system` + `type`) to a built-in icon, for example:
-    - "itsm:incident" → local “incident” icon
-    - "dbportal:database" → local “database” icon
-- This requires no network access and allows theming (light/dark/high-contrast).
-3.  `icon_url` (optional)
-- If there is no local mapping and `icon_url` is present, the client _may_ fetch the icon from that URL (whether it is hosted by the origin system, a shared catalog, or a CDN).
-- Icon fetching _must_ be best-effort and _must not_ block rendering of the anchor or card. If the fetch is slow or fails, the client _should_ fall back to a generic icon or no icon.
-5.  Generic fallback
-- If no icon can be resolved, the client _may_ use a generic icon based on `resource_type` (for example a generic “ticket” or “database” icon) or a generic “link” icon.
-
-Requirement: Icon lookup _must not_ prevent the link from being displayed or activated. Links must always render with visible anchor text and a working href regardless of icon availability.
+**Requirement:** Icon lookup MUST NOT prevent the link from being displayed or activated. Links MUST always render with visible anchor text and a working `href` regardless of icon availability.
 
 ## 10.5. Icon source flexibility
-
-The Smart Links v0.1 spec is neutral about where icons are hosted:
-- Icons _may_ be bundled directly into clients (design-system assets).
-- Icons _may_ be served by each origin system (for example: [https://app.example.com/icons/{type}.svg](https://app.example.com/icons/%7btype%7d.svg)).
-- Icons _may_ be served by a central icon catalog (for example: [https://icons.example.net/smartlink/{system}/{type}.svg](https://icons.example.net/smartlink/%7bsystem%7d/%7btype%7d.svg)).
-
+The Smart Links v0.1 spec is neutral about where icons are hosted and how they are packaged:
+-   Icons MAY be bundled directly into clients (design-system assets).
+-   Icons MAY be served by each origin system (for example: `[https://app.example.com/icons/{type}.svg](https://app.example.com/icons/{type}.svg)`).
+-   Icons MAY be served by a central icon catalog (for example: `[https://icons.example.net/smartlink/{system}/{type}.svg](https://icons.example.net/smartlink/{system}/{type}.svg)`).
+    
 Implementations are free to mix these approaches. For example:
+-   A client might have local icons for common `system:type` combinations and only fetch icons for rare or custom types.
+-   Some systems might not provide icons at all; clients would then rely solely on local mappings and generic fallbacks.
 
-- A client might have local icons for common `system:type` combinations, and only use `icon_url` for rare or custom types.
-- Some systems might not provide icons at all; clients would then rely solely on local mappings and generic fallbacks.
-
-The spec only standardizes how icon metadata is described (`system`, `type`, `icon_key`, `icon_url`) and how clients should gracefully fall back. It does not introduce any new mandatory infrastructure or single point of failure for icons.
+This spec standardizes only how icon metadata is described (`system`, `type`, `icon_ref`) and how clients should gracefully fall back. It does not introduce any new mandatory infrastructure or single point of failure for icons. (This replaces earlier wording that listed `icon_key` and `icon_url`.)
 
 ## 10.6. Icon Examples
 
@@ -476,12 +481,14 @@ Example HTML:
      "title": "Database outage in region A",
      "status": "Open",
      "url": "[https://itsm.example.com/incident/INC123456](https://itsm.example.com/incident/INC123456)",
-     "icon_key": "itsm:incident",
-     "icon_url": "[https://itsm.example.com/assets/icons/incident.svg](https://itsm.example.com/assets/icons/incident.svg)"
+     "icon_ref": "url:https://itsm.example.com/assets/icons/incident.svg"
    }'>
   INC123456
 </a>: Database outage in region A
 ```
+-   Clients MAY fetch the icon referenced by `icon_ref` when it uses the `url:` scheme.
+-   If the fetch fails, clients fall back to a local icon or generic icon.
+
 ### 10.6.2. Database portal entry (central icon catalog)
 
 Example HTML:
@@ -495,13 +502,12 @@ Example HTML:
      "title": "db-00042 — Customer reporting database",
      "status": "Provisioned",
      "url": "[https://dbportal.example.com/databases/db-00042](https://dbportal.example.com/databases/db-00042)",
-     "icon_key": "dbportal:database",
-     "icon_url": "[https://icons.example.net/smartlink/dbportal/database.svg](https://icons.example.net/smartlink/dbportal/database.svg)"
+     "icon_ref": "url:https://icons.example.net/smartlink/dbportal/database.svg"
    }'>
   db-00042
 </a>: Customer reporting database
 ```
-Clients _may_ ignore `icon_url` and simply use a local icon for "dbportal:database" if one exists.
+Clients MAY ignore the `url:` reference and use a local icon for `key:dbportal:database` if one exists (derived from `system` + `type`).
 
 * * *
 
