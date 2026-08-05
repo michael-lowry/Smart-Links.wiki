@@ -1,4 +1,3 @@
-# **Smart Links**
 v0.1 (Draft)
 
 # 1\. Overview
