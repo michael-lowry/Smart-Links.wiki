@@ -1,6 +1,6 @@
 ![Smart Links Logo](https://michael-lowry.github.io/Smart-Links/smart_links_logo.svg)
 
-**Smart Links**
+[**Smart Links**](https://michael-lowry.github.io/Smart-Links/smart_links_demo.html)
 
 v0.1 (Draft)
 
