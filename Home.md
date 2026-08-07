@@ -217,7 +217,7 @@ When copying as HTML, the link _may_ include a data-smartlink attribute containi
      "status": "Active",
      "url": "https://example.com/workitems/2676014",
      "updated_at": "2025-11-30T22:10:00Z"
-     "icon_ref": "url:https:/example.com/icons/workitem.svg"
+     "icon_ref": "url:https://example.com/icons/workitem.svg"
    }'>
   Task 2676014
 </a>: Create pipeline to fetch Helm chart and add it to git
